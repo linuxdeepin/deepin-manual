@@ -1,3 +1,11 @@
+deepin-manual (6.5.61) unstable; urgency=medium
+
+  * chore: Update version to 6.5.61
+  * fix(security): guard fuzz-triggered crashes in mkMutiDir and path splitting
+  * fix: avoid incomplete frames during X11 resize
+
+ -- dengzhongyuan <dengzhongyuan@uniontech.com>  Mon, 30 Nov 2026 16:45:13 +0800
+
 deepin-manual (6.5.60) unstable; urgency=medium
 
   * chore: Update version to 6.5.60
