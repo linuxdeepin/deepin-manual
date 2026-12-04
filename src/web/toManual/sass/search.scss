@@ -80,7 +80,10 @@
 
     .itemsTitle {
       img {
-        height: 100%;
+        // 固定图标尺寸，避免图标加载失败时占满整行把标题挤到下一行造成文字重叠
+        width: 32px;
+        height: 32px;
+        object-fit: contain;
         vertical-align: middle;
         margin: auto 10px auto 5px;
       }
