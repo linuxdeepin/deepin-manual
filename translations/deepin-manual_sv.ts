@@ -39,7 +39,7 @@
         <location filename="../src/view/i18n_proxy.cpp" line="35"/>
         <location filename="../src/view/web_window.cpp" line="771"/>
         <source>Support</source>
-        <translation>Support</translation>
+        <translation>Stöd</translation>
     </message>
     <message>
         <location filename="../src/view/web_window.cpp" line="1038"/>
@@ -99,7 +99,7 @@
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="36"/>
         <source>App Store</source>
-        <translation>Appbutik</translation>
+        <translation>Programbutik</translation>
     </message>
     <message>
         <location filename="../src/app/dman.cpp" line="136"/>
