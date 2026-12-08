@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2022 UnionTech Software Technology Co., Ltd.
+// SPDX-FileCopyrightText: 2022 - 2026 UnionTech Software Technology Co., Ltd.
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -9,7 +9,7 @@
 
 #include <QObject>
 #include <QTest>
-#include <QWebEngineView>
+#include "view/wpe/wpewebview.h"
 #include <QStandardPaths>
 
 class helperManager;
@@ -23,7 +23,7 @@ public:
     virtual void SetUp() override;
     virtual void TearDown() override;
     helperManager *m_hm = nullptr;
-    QWebEnginePage* stub_page();
+    WpeWebPage* stub_page();
     void stub_setWeb(QWebChannel * webchannel);
     QString stub_writableLocation(QStandardPaths::StandardLocation type);
 

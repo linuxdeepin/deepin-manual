@@ -8,7 +8,7 @@
 #include "dpinyin.h"
 
 #include <QObject>
-#include <QWebEngineView>
+#include "view/wpe/wpewebview.h"
 #include <QWebChannel>
 #include <DSysInfo>
 
@@ -61,7 +61,7 @@ private:
     //定时器对象
     QTimer *timerObj;
 
-    QWebEngineView *m_webView = nullptr;
+    WpeWebView *m_webView = nullptr;
     QWebChannel *m_webChannel;
     JsContext *jsObj;
     QStringList deleteTList;

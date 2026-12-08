@@ -63,7 +63,7 @@ MLogger::MLogger(QObject *parent)
         setRules(m_rules);
     }
 
-    // 日志规则守卫：QtWebEngine（单进程模式）初始化时会重置全局日志规则，
+    // 日志规则守卫（历史遗留：QtWebEngine 时代引入，保留防御）：
     // 导致 dmanHelper 运行期的分类日志过滤失效，这里周期性恢复规则。
     // 注意：MLogger 可能在 QCoreApplication 构造之前创建（静态对象），
     // 定时器需延迟到事件循环启动后再 start，否则不会真正注册到事件调度器

@@ -83,7 +83,7 @@ endif()
 
 find_package(PkgConfig REQUIRED)
 
-set(qt_required_components Core DBus Gui Widgets Sql WebChannel WebEngineWidgets)
+set(qt_required_components Core DBus Gui Widgets Sql WebChannel Quick)
 
 if (QT_DESIRED_VERSION MATCHES 6)
     list(APPEND qt_required_components Core5Compat)
@@ -94,6 +94,20 @@ endif()
 find_package(Qt${QT_DESIRED_VERSION} REQUIRED COMPONENTS ${qt_required_components})
 find_package(Dtk${DTK_VERSION_MAJOR} REQUIRED COMPONENTS Widget Gui Core)
 
+# WPE WebKit：C++ 侧直接实例化 libqtwpe 的 WPEQtView（QQuickItem），
+# 引擎符号经 WpeWebChannelTransport 的 dlopen 解析，
+# pkgconfig 依赖提供 wpe-webkit-2.0 头文件（含 wpe/WPEQtView.h）
+pkg_check_modules(WPE_DEPS REQUIRED IMPORTED_TARGET gobject-2.0 libsoup-3.0 wpe-1.0 wpe-webkit-2.0)
+
+# libqtwpe 随流水线 deb 安装在 QML 插件目录（非系统库目录），
+# 链接需指定路径 + rpath，否则运行期解析不到 libqtwpe.so
+set(QTWPE_PLUGIN_DIR "/usr/lib/${CMAKE_LIBRARY_ARCHITECTURE}/qt6/qml/org/wpewebkit/qtwpe"
+    CACHE PATH "path to qtwpe QML plugin directory")
+find_library(QTWPE_LIBRARY NAMES qtwpe PATHS ${QTWPE_PLUGIN_DIR} NO_DEFAULT_PATH)
+if(NOT QTWPE_LIBRARY)
+    message(FATAL_ERROR "libqtwpe.so not found in ${QTWPE_PLUGIN_DIR} (install libqtwpe0)")
+endif()
+
 set(LINK_LIBS
     Qt${QT_DESIRED_VERSION}::Core
     Qt${QT_DESIRED_VERSION}::DBus
@@ -101,7 +115,9 @@ set(LINK_LIBS
     Qt${QT_DESIRED_VERSION}::Widgets
     Qt${QT_DESIRED_VERSION}::Sql
     Qt${QT_DESIRED_VERSION}::WebChannel
-    Qt${QT_DESIRED_VERSION}::WebEngineWidgets
+    Qt${QT_DESIRED_VERSION}::Quick
+
+    PkgConfig::WPE_DEPS
     Dtk${DTK_VERSION_MAJOR}::Widget
     Dtk${DTK_VERSION_MAJOR}::Gui
     Dtk${DTK_VERSION_MAJOR}::Core
@@ -204,6 +220,16 @@ set(VIEW_FILES
     view/widget/search_edit.h
     )
 
+# WPE 网页视图模块（qrc 由 AUTORCC 处理）
+set(WPE_FILES
+    view/wpe/wpewebview.cpp
+    view/wpe/wpewebview.h
+    view/wpe/wpewebchanneltransport.cpp
+    view/wpe/wpewebchanneltransport.h
+    view/wpe/webchannel-shim.js
+    view/wpe/wpe.qrc
+    )
+
 
 
 
@@ -244,12 +270,15 @@ add_executable(dman
                ${DBUS_FILES}
                ${RESOURCES_FILES}
                ${VIEW_FILES}
+               ${WPE_FILES}
                )
 
 set(CMAKE_SKIP_BUILD_RPATH FALSE)
 set(CMAKE_BUILD_WITH_INSTALL_RPATH FALSE)
 set(CMAKE_INSTALL_RPATH_USE_LINK_PATH TRUE)
-target_link_libraries(dman ${LINK_LIBS})
+target_link_libraries(dman ${LINK_LIBS} ${QTWPE_LIBRARY})
+set_property(TARGET dman APPEND PROPERTY BUILD_RPATH "${QTWPE_PLUGIN_DIR}")
+set_property(TARGET dman APPEND PROPERTY INSTALL_RPATH "${QTWPE_PLUGIN_DIR}")
 
 
 add_executable(dmanHelper
@@ -282,9 +311,12 @@ add_executable(dmanHelper
                 controller/filewatcher.h
                 view/jscontext.cpp
                 view/jscontext.h
+                ${WPE_FILES}
                 )
 target_link_libraries(dmanHelper
-                      ${DMAN_HELPER_LIBS})
+                      ${DMAN_HELPER_LIBS} ${QTWPE_LIBRARY})
+set_property(TARGET dmanHelper APPEND PROPERTY BUILD_RPATH "${QTWPE_PLUGIN_DIR}")
+set_property(TARGET dmanHelper APPEND PROPERTY INSTALL_RPATH "${QTWPE_PLUGIN_DIR}")
 
 
 

@@ -56,56 +56,20 @@ int main(int argc, char **argv)
     }
     qputenv("DXCB_FAKE_PLATFORM_NAME_XCB", "true");
     qCDebug(dmanApp) << "Set DXCB_FAKE_PLATFORM_NAME_XCB=true";
-    //禁用GPU
-    qputenv("QTWEBENGINE_CHROMIUM_FLAGS", "--disable-gpu");
-    qCDebug(dmanApp) << "Set QTWEBENGINE_CHROMIUM_FLAGS=--disable-gpu";
 
     qputenv("DTK_USE_SEMAPHORE_SINGLEINSTANCE", "1");
     qCDebug(dmanApp) << "Set DTK_USE_SEMAPHORE_SINGLEINSTANCE=1";
-#ifdef __mips__
-    bool enableChromeFlag = false;
-#else
-    bool enableChromeFlag = true;
-#endif
 
-#ifdef LINGLONG_BUILD
-    //玲珑环境添加WebEngine
-    QString webEngineProcessPath = DMAN_QWEBENGINE_DIR"" + QLibraryInfo::location(QLibraryInfo::LibrariesPath).mid(
-                QLibraryInfo::location(QLibraryInfo::LibrariesPath).lastIndexOf("/")) + QString("/qt5/libexec/QtWebEngineProcess");
-    QFile file(webEngineProcessPath);
-    if (file.exists())
-        qputenv("QTWEBENGINEPROCESS_PATH", webEngineProcessPath.toLocal8Bit());
-    else
-        qCWarning(dmanApp) << "qputenv QTWEBENGINEPROCESS_PATH fail";
-
-    QFile fileTs(DMAN_WEBENGINERES_DIR);
-    QFile fileRes(DMAN_WEBENGINETS_DIR);
-    if (fileTs.exists() && fileRes.exists())
-        qputenv("QTWEBENGINERESOURCE_PATH", (DMAN_WEBENGINETS_DIR":" + QString(DMAN_WEBENGINERES_DIR)).toStdString().c_str());
-    else
-        qCWarning(dmanApp) << "qputenv QTWEBENGINERESOURCE_PATH fail";
-
-    if (enableChromeFlag) {
-        qputenv("QTWEBENGINE_CHROMIUM_FLAGS", "--single-process");
+    // WPE WebKit：X11 会话下 WPEQtView 需要 EGL 平台集成，
+    // 必须在 QGuiApplication 构造前设置（尊重用户已设值；Wayland 跳过）
+    if (!qEnvironmentVariableIsSet("QT_XCB_GL_INTEGRATION")
+        && qEnvironmentVariableIsEmpty("WAYLAND_DISPLAY")) {
+        qputenv("QT_XCB_GL_INTEGRATION", "xcb_egl");
+        qCDebug(dmanApp) << "Set QT_XCB_GL_INTEGRATION=xcb_egl for WPE";
     }
-#else
-    if (enableChromeFlag && !Utils::judgeWayLand()) {
-        qputenv("QTWEBENGINE_CHROMIUM_FLAGS", "--single-process");
-    }
-#endif
 
-    //所有进程类型禁用沙箱..此配置开启禁用gpu后无效
-//    qputenv("QTWEBENGINE_CHROMIUM_FLAGS", "--no-sandbox");
-    //龙芯机器配置,使得DApplication能正确加载QTWEBENGINE
     qputenv("DTK_FORCE_RASTER_WIDGETS", "FALSE");
-    //访问http://127.0.0.1:7777/调试
-    qputenv("QTWEBENGINE_REMOTE_DEBUGGING", "7777");
     //    Dtk::Widget::DApplication::loadDXcbPlugin();
-
-#ifdef __sw_64__
-    // sw_64 requires combined Chromium flags to avoid overwriting previous settings
-    qputenv("QTWEBENGINE_CHROMIUM_FLAGS", "--disable-gpu --single-process --js-flags=--jitless");
-#endif
 
     bool isWayland = Utils::judgeWayLand();
     if (isWayland) {
@@ -151,25 +115,10 @@ int main(int argc, char **argv)
     Dtk::Widget::DApplication app(argc, argv);
 #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
     const QString platform = QGuiApplication::platformName();
-    if (!isWayland && (platform == QLatin1String("xcb") || platform == QLatin1String("dxcb"))
-        && qEnvironmentVariableIsEmpty("QT_QUICK_BACKEND")) {
-        // Work around incomplete frames during X11 resizing of the embedded WebEngine view.
-        qputenv("QT_QUICK_BACKEND", "software");
-    }
+    Q_UNUSED(platform)
 #endif
     if (!DPlatformWindowHandle::pluginVersion().isEmpty()) {
         app.setAttribute(Qt::AA_DontCreateNativeWidgetSiblings, true);
-    }
-
-    //判断龙芯 20210419
-    bool isLoongson = Utils::judgeLoongson();
-    if (isLoongson) {
-        qCDebug(dmanApp) << "Loongson platform detected";
-        //add by wujian 20200907 for 解决龙芯平台，QWebEngine因字体库字体太多，造成启动失败的问题
-        QString strHomePath = QStandardPaths::writableLocation(QStandardPaths::HomeLocation);
-        QString strExeShell = QString("rm -fr %1/.cache/fontconfig").arg(strHomePath);
-        qCDebug(dmanApp) << "Executing shell command:" << strExeShell;
-        shellObj::execSystem(strExeShell);
     }
 
     //设置窗口属性

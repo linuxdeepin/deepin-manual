@@ -71,7 +71,7 @@ helperManager::helperManager(QObject *parent)
 helperManager::~helperManager()
 {
     if (m_webView) {
-        qCDebug(app) << "Deleting WebEngineView";
+        qCDebug(app) << "Deleting WpeWebView";
         delete m_webView;
         m_webView = nullptr;
     }
@@ -84,9 +84,9 @@ void helperManager::initWeb()
 {
     qCDebug(app) << "initWeb";
 
-    m_webView = new QWebEngineView;
+    m_webView = new WpeWebView;
     m_webView->setFixedSize(400, 200);
-    connect(m_webView->page(), &QWebEnginePage::loadFinished, this, &helperManager::webLoadFinish);
+    connect(m_webView, &WpeWebView::loadFinished, this, &helperManager::webLoadFinish);
     m_webChannel = new QWebChannel(this);
     m_webChannel->registerObject("context", jsObj);
     m_webView->page()->setWebChannel(m_webChannel);

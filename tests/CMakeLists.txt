@@ -37,7 +37,7 @@ include_directories(${GTEST_INCLUDE_DIRS})
 
 ADD_COMPILE_OPTIONS(-fno-access-control)
 
-set(qt_required_components Core DBus Gui Widgets Sql WebChannel WebEngineWidgets Test)
+set(qt_required_components Core DBus Gui Widgets Sql WebChannel Quick Test)
 
 if (QT_DESIRED_VERSION MATCHES 6)
     list(APPEND qt_required_components Core5Compat)
@@ -55,7 +55,7 @@ set(LINK_LIBS
     Qt${QT_DESIRED_VERSION}::Widgets
     Qt${QT_DESIRED_VERSION}::Sql
     Qt${QT_DESIRED_VERSION}::WebChannel
-    Qt${QT_DESIRED_VERSION}::WebEngineWidgets
+    Qt${QT_DESIRED_VERSION}::Quick
     Qt${QT_DESIRED_VERSION}::Test
     Dtk${DTK_VERSION_MAJOR}::Widget
     Dtk${DTK_VERSION_MAJOR}::Gui
