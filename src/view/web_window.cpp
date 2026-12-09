@@ -905,6 +905,14 @@ void WebWindow::initWebView()
     //web主页html路径
     const QFileInfo info(kIndexPage);
     web_view_->load(QUrl::fromLocalFile(info.absoluteFilePath()));
+
+    // WPE 迁移注记：WPE 引擎（WebKitWebView）在首次创建时依赖 Quick 渲染循环
+    // （createWebView 由 polish/expose 路径触发）——web_view_ 处于 QStackedWidget
+    // 非当前页时不渲染、不暴露，引擎永不创建，loadProgress 永不推进，切页
+    // 死锁（基线 WebEngine 不依赖可见性，见 PLAN.md §六）。故加载地址下发后
+    // 立即切到 web 页（spinner 起步页不再展示，后续可改为叠加式遮罩）。
+    m_CentralStackWidget->setCurrentWidget(web_view_);
+
     connect(search_edit_, &SearchEdit::onClickedClearBtn, manual_proxy_,
             &ManualProxy::searchEditTextisEmpty);
     connect(search_proxy_, &SearchProxy::setKeyword, this, &WebWindow::onSetKeyword);
@@ -1202,6 +1210,11 @@ void WebWindow::onSearchTextChangedDelay()
     // 过滤特殊字符
     if (text.size() < 1 || text.toLower().contains(ereg)) {
         qCDebug(app) << "onSearchTextChangedDelay is text size < 1 or contains special characters";
+        // 关键字清空/非法时收起补全窗口：否则残留的半透明窗口会盖在网页视图上
+        // （视觉发灰且吞掉滚轮事件）。
+        if (text.size() < 1) {
+            completion_window_->hide();
+        }
         return;
     }
     completion_window_->setKeyword(text);
