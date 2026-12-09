@@ -91,6 +91,28 @@
         }
     });
 
+    // 横向滚动条兼容修复：toManual 的 scrollbar.jsx 用 renderTrackHorizontal
+    // 返回裸 <span/>（未透传 props），react-custom-scrollbars 仍会在其中渲染
+    // 横向滑块，其默认样式为 height:100% 的整块半透明黑色 div，实际覆盖整个
+    // 页面（WPE 下命中测试可见），造成"灰色蒙层 + 点击/滚轮被吞"。应用本身
+    // 已禁用横向滚动（view overflowX:hidden），故直接隐藏该轨道。
+    function installHorizontalTrackFix() {
+        try {
+            var style = document.createElement('style');
+            style.setAttribute('data-wpe-fix', 'horizontal-track');
+            style.textContent =
+                '.scrollbar > span, .scrollbar > span > div { display: none !important; }';
+            (document.head || document.documentElement).appendChild(style);
+        } catch (e) {
+            console.error('[wpe-shim] install horizontal track fix failed:', e);
+        }
+    }
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', installHorizontalTrackFix);
+    } else {
+        installHorizontalTrackFix();
+    }
+
     window.qt = window.qt || {};
     window.qt.webChannelTransport = transport;
     window.__wpeMsgIn = transport._dispatch;
