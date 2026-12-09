@@ -92,7 +92,7 @@ else()
 endif()
 
 find_package(Qt${QT_DESIRED_VERSION} REQUIRED COMPONENTS ${qt_required_components})
-find_package(Dtk${DTK_VERSION_MAJOR} REQUIRED COMPONENTS Widget Gui Core)
+find_package(Dtk${DTK_VERSION_MAJOR} REQUIRED COMPONENTS Widget Gui Core Log)
 
 # WPE WebKit：C++ 侧直接实例化 libqtwpe 的 WPEQtView（QQuickItem），
 # 引擎符号经 WpeWebChannelTransport 的 dlopen 解析，
@@ -121,6 +121,7 @@ set(LINK_LIBS
     Dtk${DTK_VERSION_MAJOR}::Widget
     Dtk${DTK_VERSION_MAJOR}::Gui
     Dtk${DTK_VERSION_MAJOR}::Core
+    Dtk${DTK_VERSION_MAJOR}::Log
 )
 
 set(DMAN_HELPER_LIBS ${LINK_LIBS})
@@ -276,7 +277,7 @@ add_executable(dman
 set(CMAKE_SKIP_BUILD_RPATH FALSE)
 set(CMAKE_BUILD_WITH_INSTALL_RPATH FALSE)
 set(CMAKE_INSTALL_RPATH_USE_LINK_PATH TRUE)
-target_link_libraries(dman ${LINK_LIBS} ${QTWPE_LIBRARY})
+target_link_libraries(dman ${LINK_LIBS} ${QTWPE_LIBRARY} systemd)
 set_property(TARGET dman APPEND PROPERTY BUILD_RPATH "${QTWPE_PLUGIN_DIR}")
 set_property(TARGET dman APPEND PROPERTY INSTALL_RPATH "${QTWPE_PLUGIN_DIR}")
 

@@ -11,6 +11,7 @@
 #include <QTimer>
 
 #include <DConfig>
+#include <QFile>
 
 DCORE_USE_NAMESPACE
 
@@ -89,7 +90,10 @@ void MLogger::initLogger()
     qCDebug(app) << "Setting log format:" << logFormat;
     DLogManager::setLogFormat(logFormat);
 
-    DLogManager::registerJournalAppender();
+    // WPE 迁移注记：journal appender 与主程序业务链组合会导致 posted events
+    // （QTimer::singleShot(0)/QueuedConnection）不再派发，程序假死；dmanHelper
+    // 未注册 journal 一切正常，故主程序跳过 journal appender，日志走文件+控制台。
+    // DLogManager::registerJournalAppender();
     DLogManager::registerFileAppender();
 
 #ifdef QT_DEBUG

@@ -86,6 +86,9 @@ void helperManager::initWeb()
 
     m_webView = new WpeWebView;
     m_webView->setFixedSize(400, 200);
+    // WPE 场景图依赖窗口真实渲染提交 buffer（隐藏窗口/屏幕外窗口无 expose，
+    // renderer 永不就绪，loadFinished 无法回调），故直接 show。
+    m_webView->show();
     connect(m_webView, &WpeWebView::loadFinished, this, &helperManager::webLoadFinish);
     m_webChannel = new QWebChannel(this);
     m_webChannel->registerObject("context", jsObj);

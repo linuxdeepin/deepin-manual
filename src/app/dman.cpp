@@ -41,11 +41,10 @@ static const QStringList LINGLONG_EXTRA_PATHS = {
 
 int main(int argc, char **argv)
 {
-    // 日志处理要放在app之前，否则QApplication 内部可能进行了日志打印，导致环境变量设置不生效
-    // 注意：MLogger 实例必须常驻（static），若用临时对象，析构时会断开 DConfig valueChanged
-    // 连接，导致调试模式运行中动态切换日志级别不生效
-    static MLogger logger;
-    qCDebug(dmanApp) << "MLogger initialized";
+    // WPE 迁移注记：MLogger（内含 DConfig::create）必须在 QApplication/DApplication
+    // 之后创建。此前放在 app 之前（QtWebEngine 时代为使环境变量规则先于引擎生效），
+    // 实测会导致 app 构造后创建对象的 queued 事件/QTimer 全部不派发（DIAG 验证），
+    // 主窗口 initWeb 的 singleShot(0) 回调永远不执行，程序假死。
 
     QDateTime time;
 
@@ -54,8 +53,7 @@ int main(int argc, char **argv)
         qCDebug(dmanApp) << "Setting XDG_CURRENT_DESKTOP to Deepin (was:" << currentDesktop << ")";
         setenv("XDG_CURRENT_DESKTOP", "Deepin", 1);
     }
-    qputenv("DXCB_FAKE_PLATFORM_NAME_XCB", "true");
-    qCDebug(dmanApp) << "Set DXCB_FAKE_PLATFORM_NAME_XCB=true";
+    // 实验二分：DXCB_FAKE 移到 app 之后（dmanHelper 成功形态）
 
     qputenv("DTK_USE_SEMAPHORE_SINGLEINSTANCE", "1");
     qCDebug(dmanApp) << "Set DTK_USE_SEMAPHORE_SINGLEINSTANCE=1";
@@ -113,6 +111,14 @@ int main(int argc, char **argv)
 
     qCInfo(dmanApp) << "Creating DApplication instance";
     Dtk::Widget::DApplication app(argc, argv);
+    // WPE 迁移注记：MLogger（内含 DConfig::create）与 DXCB_FAKE_PLATFORM_NAME_XCB
+    // 均须在 DApplication 构造之后创建/设置。旧代码（QtWebEngine 时代为使日志规则
+    // 先于引擎生效）放在 app 之前，实测会令 app 构造后创建对象的 queued 事件/
+    // QTimer 全部不派发，主窗口 initWebWindow 的 singleShot(0) 回调永不执行，
+    // 程序假死（dmanHelper 对照验证）。
+    static MLogger logger;
+    qputenv("DXCB_FAKE_PLATFORM_NAME_XCB", "true");
+    qCDebug(dmanApp) << "MLogger initialized";
 #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
     const QString platform = QGuiApplication::platformName();
     Q_UNUSED(platform)
@@ -137,11 +143,8 @@ int main(int argc, char **argv)
                                       " providing specific instructions and function descriptions."));
     app.setApplicationAcknowledgementPage("https://www.deepin.org/acknowledgments/deepin-manual/");
 
-    qCInfo(dmanApp) << "Initializing ArgumentParser and WindowManager";
     ArgumentParser argument_parser(&app);
     WindowManager window_manager;
-    qCDebug(dmanApp) << "WindowManager initialized";
-    // window_manager.setStartTime(startTime);
     //绑定参数解析 信号与槽
     QObject::connect(&argument_parser, &ArgumentParser::openManualWithSearchRequested,
                      &window_manager, &WindowManager::openManualWithSearch);
@@ -149,18 +152,13 @@ int main(int argc, char **argv)
                      &window_manager, &WindowManager::openManual);
 
     //解析启动参数
-    qCDebug(dmanApp) << "Parsing command line arguments";
     if (!argument_parser.parseArguments()) {
         qCWarning(dmanApp) << "Failed to parse command line arguments";
         //解析参数失败，１００ｍｓ退出进程
-        QTimer::singleShot(100, [&]() {
-            app.quit();
-        });
+        QTimer::singleShot(100, [&]() { app.quit(); });
         return app.exec();
     }
-    qCDebug(dmanApp) << "Opening manuals with delay";
     argument_parser.openManualsDelay();
-
     // init logger format
     MLogger::initLogger();
 

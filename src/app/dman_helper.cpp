@@ -23,10 +23,9 @@ Q_LOGGING_CATEGORY(dmanApp, "org.deepin.manual")
 
 int main(int argc, char **argv)
 {
-    // 日志处理要放在app之前，否则QApplication内部可能进行了日志打印，导致环境变量设置不生效
-    // 注意：MLogger 实例必须常驻（static），若用临时对象，析构时会断开 DConfig valueChanged
-    // 连接，导致调试模式运行中动态切换日志级别不生效
-    static MLogger logger;
+    // WPE 迁移注记：MLogger（内含 DConfig::create）必须在 QApplication 之后创建。
+    // 此前放在 app 之前（QtWebEngine 时代为使环境变量日志规则先于引擎生效），实测会
+    // 导致 app 构造后创建对象的 queued 事件/QTimer 全部不派发（程序假死）。
 
     // WPE WebKit：X11 会话下 WPEQtView 需要 EGL 平台集成，
     // 必须在 QApplication 构造前设置（尊重用户已设值；Wayland 跳过）
@@ -37,6 +36,7 @@ int main(int argc, char **argv)
 
     QApplication app(argc, argv);
 
+    static MLogger logger;  // 必须 app 之后（见 main 首部 WPE 迁移注记）
     qputenv("DXCB_FAKE_PLATFORM_NAME_XCB", "true");
     qCDebug(dmanApp) << "Set DXCB_FAKE_PLATFORM_NAME_XCB=true";
 
@@ -62,16 +62,11 @@ int main(int argc, char **argv)
     QOpenGLContext ctx;
     QSurfaceFormat fmt;
     fmt.setRenderableType(QSurfaceFormat::OpenGL);
-    qCDebug(dmanApp) << "Setting OpenGL renderable type";
     ctx.setFormat(fmt);
-    qCDebug(dmanApp) << "Creating OpenGL context";
     ctx.create();
     if (!ctx.isValid()) {
         qCWarning(dmanApp) << "OpenGL context invalid, fallback to OpenGLES";
         fmt.setRenderableType(QSurfaceFormat::OpenGLES);
-        qCDebug(dmanApp) << "OpenGLES format set, profile:" << fmt.profile();
-    } else {
-        qCDebug(dmanApp) << "OpenGL context created successfully";
     }
     fmt.setDefaultFormat(fmt);
     fmt.setProfile(QSurfaceFormat::CoreProfile);
@@ -85,8 +80,6 @@ int main(int argc, char **argv)
             || !conn.registerObject(kManualSearchIface, &search_obj)) {
         qCCritical(dmanApp) << "dmanHelper failed to register dbus service";
         return -1;
-    } else {
-        qCDebug(dmanApp) << "dmanHelper register dbus service success!";
     }
     qCInfo(dmanApp) << "Successfully registered DBus service:" << kManualSearchService
            << "and object path:" << kManualSearchIface;
