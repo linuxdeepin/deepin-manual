@@ -14,6 +14,8 @@
 #include <gio/gio.h>
 #include <wpe/WPEQtView.h>
 #include <wpe/WPEQtViewLoadRequest.h>
+#include <wpe/WPEView.h>
+#include <wpe/WPEToplevel.h>
 
 #include "wpewebchanneltransport.h"
 #include "wpewebview.h"
@@ -219,10 +221,43 @@ void WpeWebView::ensureWpeReady()
 
     qCDebug(wpeViewLog) << "creating WPE quick view";
 
+    // 无源 QQuickView：仅作 WPEQtView 的 Quick 场景宿主（不加载任何 .qml）。
+    // 顺序与 mail 已验证实现一致：先建 Quick 窗口与容器，再实例化 WPEQtView，
+    // 否则 WPEQtView 在容器接管前拿到的几何是无效值，updatePaintNode 不触发，
+    // WebKitWebView 永不创建（webViewCreated 不发射 → 传输层不 attach → 死锁）。
     m_quick = new QQuickView;
+    m_quick->setResizeMode(QQuickView::SizeRootObjectToView);
+
+    m_container = QWidget::createWindowContainer(m_quick, this);
+    m_container->setFocusPolicy(Qt::StrongFocus);
+    m_container->setMinimumSize(1, 1);
+    m_container->installEventFilter(this);
+    auto *layout = new QVBoxLayout(this);
+    layout->setContentsMargins(0, 0, 0, 0);
+    layout->setSpacing(0);
+    layout->addWidget(m_container);
+    setLayout(layout);
+
     m_wpeView = new WPEQtView(m_quick->contentItem());
+    m_wpeView->setX(0);
+    m_wpeView->setY(0);
     m_wpeView->setSize(QSizeF(m_quick->width(), m_quick->height()));
 
+    // WPEQtView 仅在 windowChanged 时自行调用 configureWindow()（该函数负责设置
+    // 窗口 surface 类型并挂接 sceneGraphInitialized → createWebView）。本项创建时
+    // 父 contentItem 已位于窗口内，不会再收到 windowChanged，须显式触发一次，
+    // 否则 WebKitWebView 永远不会创建（webViewCreated 不发射 → 传输层不 attach）。
+    QMetaObject::invokeMethod(m_wpeView, "configureWindow", Qt::DirectConnection);
+
+    // 兜底：sceneGraphInitialized 可能早于上述挂接，或排队的 createWebView 未派发
+    // （实测发生过）。场景图就绪后若 WebKitWebView 仍为空，主动按名字投递私有槽。
+    connect(m_quick, &QQuickWindow::sceneGraphInitialized, this, [this]() {
+        QMetaObject::invokeMethod(this, [this]() {
+            if (m_wpeView && !m_wpeView->webView()) {
+                QMetaObject::invokeMethod(m_wpeView, "createWebView", Qt::QueuedConnection);
+            }
+        }, Qt::QueuedConnection);
+    });
     // 宿主窗口尺寸同步给 WPEQtView 项
     connect(m_quick, &QQuickView::widthChanged, this, [this](int w) {
         if (m_wpeView) {
@@ -264,15 +299,7 @@ void WpeWebView::ensureWpeReady()
     connect(m_wpeView, &WPEQtView::webViewCreated, this, &WpeWebView::onWebViewCreated,
             Qt::QueuedConnection);
 
-    // 把 QQuickWindow 嵌回 widget 层级
-    m_container = QWidget::createWindowContainer(m_quick, this);
-    m_container->setFocusPolicy(Qt::StrongFocus);
-    m_container->installEventFilter(this);
-    auto *layout = new QVBoxLayout(this);
-    layout->setContentsMargins(0, 0, 0, 0);
-    layout->setSpacing(0);
-    layout->addWidget(m_container);
-    setLayout(layout);
+    qCDebug(wpeViewLog) << "WPE quick view ready";
 }
 
 void WpeWebView::onWebViewCreated()
@@ -291,8 +318,11 @@ void WpeWebView::onWebViewCreated()
     connect(m_transport, &WpeWebChannelTransport::selectionTextReceived,
             this, &WpeWebView::onSelectionTextReceived);
 
-    if (m_channel && !m_channelConnected) {
-        m_channel->connectTo(m_transport);
+    // 业务侧通过 page()->setWebChannel() 下发通道，视图侧需回取
+    QWebChannel *channel = m_channel ? m_channel : m_page->webChannel();
+    if (channel && !m_channelConnected) {
+        channel->connectTo(m_transport);
+        m_channel = channel;
         m_channelConnected = true;
     }
 
