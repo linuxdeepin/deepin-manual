@@ -28,7 +28,16 @@
 #include <QSignalSpy>
 #include <functional>
 
-QWebChannel * webchannel;
+QWebChannel * webchannel = nullptr;
+
+// 全局 webchannel 由 stub_setWeb 赋值，用例结尾手工 delete。若不置空，
+// 后续用例会 delete 已随宿主窗口销毁的悬空指针（偶发段错误）。
+static void clearWebChannel()
+{
+    delete webchannel;
+    webchannel = nullptr;
+}
+
 ut_web_window_test::ut_web_window_test()
 {
 }
@@ -74,7 +83,7 @@ TEST_F(ut_web_window_test, openjsPage)
     web->openjsPage("", "查找");
 
     web->openjsPage("/deepin-terminal", "查找");
-    delete webchannel;
+    clearWebChannel();
     delete web;
 
 }
@@ -109,7 +118,7 @@ TEST_F(ut_web_window_test, updatePage)
     ASSERT_EQ(spyBad.at(0).at(0).toStringList().size(), 1);
     ASSERT_EQ(spyBad.at(0).at(0).toStringList().first(), "dde-calendar");
 
-    delete webchannel;
+    clearWebChannel();
     delete web;
 
 }
@@ -264,7 +273,7 @@ TEST_F(ut_web_window_test, eventFilter)
     QTest::keyPress(web, Qt::Key_V, Qt::ControlModifier);
     ASSERT_TRUE(web->search_edit_->lineEdit()->hasFocus());
     QTest::keyPress(web, Qt::Key_Enter);
-    delete webchannel;
+    clearWebChannel();
     delete web;
 }
 
@@ -305,7 +314,7 @@ TEST_F(ut_web_window_test, onAppearanceChanged)
     mapStandard.insert("StandardFont", varStandard);
 
     web->onAppearanceChanged("", mapStandard, QStringList());
-    delete webchannel;
+    clearWebChannel();
     delete web;
 
 }
@@ -488,7 +497,7 @@ TEST_F(ut_web_window_test, initWeb)
     setting->beginGroup(QString(kConfigAppList));
     ASSERT_FALSE(setting->value("dde").toBool());
     setting->endGroup();
-    delete webchannel;
+    clearWebChannel();
     delete web;
 
 }
@@ -521,7 +530,7 @@ TEST_F(ut_web_window_test, onWebPageLoadProgress)
     web->initWeb();
     web->onWebPageLoadProgress(30);
     ASSERT_FALSE(web->m_spinner->isVisible());
-    delete webchannel;
+    clearWebChannel();
     delete web;
 
 }
@@ -542,7 +551,7 @@ TEST_F(ut_web_window_test, onSearchResultClicked)
     web->initWeb();
     SearchAnchorResult result;
     web->onSearchResultClicked(result);
-    delete webchannel;
+    clearWebChannel();
     delete web;
 }
 TEST_F(ut_web_window_test, onSearchButtonClicked)
@@ -562,7 +571,7 @@ TEST_F(ut_web_window_test, onSearchButtonClicked)
     web->initWeb();
     web->onSearchButtonClicked();
     ASSERT_TRUE(web->completion_window_->isHidden());
-    delete webchannel;
+    clearWebChannel();
     delete web;
 
 }
@@ -583,7 +592,7 @@ TEST_F(ut_web_window_test, settingContextMenu)
     web->initWeb();
     web->settingContextMenu();
     ASSERT_EQ(web->web_view_->contextMenuPolicy(), Qt::CustomContextMenu);
-    delete webchannel;
+    clearWebChannel();
     delete web;
 }
 
@@ -616,7 +625,7 @@ TEST_F(ut_web_window_test, setHashWordColor)
     web->setHashWordColor();
     QColor Color = DGuiApplicationHelper::instance()->applicationPalette().highlight().color();
     ASSERT_EQ(web->completion_window_->search_button_->myColor, Color);
-    delete webchannel;
+    clearWebChannel();
     delete web;
     //webchannel= nullptr;
 }
@@ -651,7 +660,7 @@ TEST_F(ut_web_window_test, onChannelFinish)
     web->keyword_ = "11";
     web->onChannelFinish();
     ASSERT_EQ(spy.count(), 1);
-    delete webchannel;
+    clearWebChannel();
     delete web;
 }
 
@@ -674,7 +683,7 @@ TEST_F(ut_web_window_test, slot_ThemeChanged_001)
 
     web->initWeb();
     web->slot_ThemeChanged();
-    delete webchannel;
+    clearWebChannel();
     delete web;
 }
 
@@ -722,7 +731,7 @@ TEST_F(ut_web_window_test, slot_ThemeChanged_002)
         EXPECT_EQ(clor, Qt::white);
     }
 
-    delete webchannel;
+    clearWebChannel();
     delete web;
 }
 
@@ -742,7 +751,7 @@ TEST_F(ut_web_window_test, cancelTextChanged)
     web->initWeb();
     web->cancelTextChanged();
     ASSERT_EQ(web->web_view_->contextMenuPolicy(), Qt::NoContextMenu);
-    delete webchannel;
+    clearWebChannel();
     delete  web;
 }
 

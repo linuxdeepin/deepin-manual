@@ -48,6 +48,15 @@ endif()
 find_package(Qt${QT_DESIRED_VERSION} REQUIRED COMPONENTS ${qt_required_components})
 find_package(Dtk${DTK_VERSION_MAJOR} REQUIRED COMPONENTS Widget Gui Core)
 
+# WPE WebKit（与 src/CMakeLists.txt 保持一致，见 docs/wpe-migration/PLAN.md）
+pkg_check_modules(WPE_DEPS REQUIRED IMPORTED_TARGET gobject-2.0 libsoup-3.0 wpe-1.0 wpe-webkit-2.0)
+set(QTWPE_PLUGIN_DIR "/usr/lib/${CMAKE_LIBRARY_ARCHITECTURE}/qt6/qml/org/wpewebkit/qtwpe"
+    CACHE PATH "path to qtwpe QML plugin directory")
+find_library(QTWPE_LIBRARY NAMES qtwpe PATHS ${QTWPE_PLUGIN_DIR} NO_DEFAULT_PATH)
+if(NOT QTWPE_LIBRARY)
+    message(FATAL_ERROR "libqtwpe.so not found in ${QTWPE_PLUGIN_DIR} (install libqtwpe0)")
+endif()
+
 set(LINK_LIBS
     Qt${QT_DESIRED_VERSION}::Core
     Qt${QT_DESIRED_VERSION}::DBus
@@ -60,6 +69,8 @@ set(LINK_LIBS
     Dtk${DTK_VERSION_MAJOR}::Widget
     Dtk${DTK_VERSION_MAJOR}::Gui
     Dtk${DTK_VERSION_MAJOR}::Core
+    PkgConfig::WPE_DEPS
+    ${QTWPE_LIBRARY}
 )
 
 if (QT_DESIRED_VERSION MATCHES 6)
@@ -127,6 +138,7 @@ FILE (GLOB dmanCppFiles
     ../src/dbus/dbusvariant/*.cpp
 #    ../src/resources/*
     ../src/view/*.cpp
+    ../src/view/wpe/*.cpp
     ../src/view/widget/*.cpp)
 
 FILE (GLOB dmanHeaderFiles
@@ -140,12 +152,14 @@ FILE (GLOB dmanHeaderFiles
     ../src/dbus/dbusvariant/*.h
 #    ../src/resources/*.h
     ../src/view/*.h
+    ../src/view/wpe/*.h
     ../src/widget/*.h)
 
 FILE (GLOB dmanResourcesFiles
     ../src/resources/themes/images.cpp
     ../src/resources/themes/images.h
     ../src/resources/themes/themes.qrc
+    ../src/view/wpe/wpe.qrc
     )
 
 # 生成测试可执行程序
@@ -163,6 +177,8 @@ target_link_libraries(
     ${GTEST_LIBRARYS}
     ${GTEST_MAIN_LIBRARYS}
     gtest gtest_main pthread)
+
+set_property(TARGET ${PROJECT_NAME_TEST} APPEND PROPERTY BUILD_RPATH "${QTWPE_PLUGIN_DIR}")
 
 #------------------------------ 创建'make test'指令---------------------------------------
 add_custom_target(test)
