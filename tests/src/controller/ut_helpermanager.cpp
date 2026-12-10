@@ -36,9 +36,9 @@ QDBusMessage::MessageType stub_ReplyMessage()
     return QDBusMessage::ReplyMessage;
 }
 
-QWebEnginePage* ut_helperManager::stub_page()
+WpeWebPage* ut_helperManager::stub_page()
 {
-    return (QWebEnginePage*)this;
+    return (WpeWebPage*)this;
 }
 
 void ut_helperManager::stub_setWeb(QWebChannel * m_webchannel)
@@ -78,9 +78,9 @@ TEST_F(ut_helperManager, initDbConfig)
 {
 //    Stub s;
 
-//    s.set((QWebEnginePage* (QWebEngineView::*)())ADDR(QWebEngineView, page), ADDR(ut_helperManager, stub_page));
-//    s.set((void (QWebEnginePage::*)(QWebChannel *))ADDR(QWebEnginePage, setWebChannel), ADDR(ut_helperManager,stub_setWeb));
-//    s.set((void (QWebEngineView::*)(const QUrl &))ADDR(QWebEngineView, load), stub_initweb);
+//    s.set((WpeWebPage* (WpeWebView::*)())ADDR(WpeWebView, page), ADDR(ut_helperManager, stub_page));
+//    s.set((void (WpeWebPage::*)(QWebChannel *))ADDR(WpeWebPage, setWebChannel), ADDR(ut_helperManager,stub_setWeb));
+//    s.set((void (WpeWebView::*)(const QUrl &))ADDR(WpeWebView, load), stub_initweb);
 //    s.set(ADDR(QStandardPaths, writableLocation), ADDR(ut_helperManager, stub_writableLocation));
 //    m_hm->initWeb();
 //    m_hm->initDbConfig();
@@ -94,7 +94,7 @@ TEST_F(ut_helperManager, initDbConfig)
 //    delete webchannel;
 }
 
-// TODO: 此测试用例在 Qt6 下因 stub_page() 返回的假指针导致 TearDown 时 QWebEngineView 析构崩溃，
+// TODO: 此测试用例在 Qt6 下因 stub_page() 返回的假指针导致 TearDown 时 WpeWebView 析构崩溃，
 // 需要重构 stub 策略后重新启用
 #if (QT_VERSION < QT_VERSION_CHECK(6, 0, 0))
 TEST_F(ut_helperManager, handleDb)
@@ -116,10 +116,10 @@ TEST_F(ut_helperManager, handleDb)
     addTime << "周二 7月 24 13:57:36 2018";
     Stub s;
     s.set(ADDR(QStandardPaths, writableLocation), ADDR(ut_helperManager, stub_writableLocation));
-    s.set((QWebEnginePage * (QWebEngineView::*)()) ADDR(QWebEngineView, page), ADDR(ut_helperManager, stub_page));
-    s.set((void (QWebEnginePage::*)(QWebChannel *))ADDR(QWebEnginePage, setWebChannel), ADDR(ut_helperManager, stub_setWeb));
-    s.set((void (QWebEngineView::*)(const QUrl &))ADDR(QWebEngineView, load), stub_initweb);
-    s.set((void (QWebEnginePage::*)(const QString &))ADDR(QWebEnginePage, runJavaScript), stub_initweb);
+    s.set((WpeWebPage * (WpeWebView::*)()) ADDR(WpeWebView, page), ADDR(ut_helperManager, stub_page));
+    s.set((void (WpeWebPage::*)(QWebChannel *))ADDR(WpeWebPage, setWebChannel), ADDR(ut_helperManager, stub_setWeb));
+    s.set((void (WpeWebView::*)(const QUrl &))ADDR(WpeWebView, load), stub_initweb);
+    s.set((void (WpeWebPage::*)(const QString &))ADDR(WpeWebPage, runJavaScript), stub_initweb);
     m_hm->initWeb();
     m_hm->handleDb(deleteList, addList, addTime);
     ASSERT_EQ(m_hm->addTList[0], "/usr/share/deepin-manual/manual-assets/application/deepin-terminal/terminal/zh_CN/voice-note.md");
@@ -154,9 +154,9 @@ TEST_F(ut_helperManager, getModuleInfo)
 //    Utils ut;
 
 //    s.set(ADDR(Utils, getSystemManualDir), ut_fileWatcher::stub_getSystemManualDir);
-//    s.set((QWebEnginePage * (QWebEngineView::*)()) ADDR(QWebEngineView, page), ADDR(ut_helperManager, stub_page));
-//    s.set((void (QWebEnginePage::*)(QWebChannel *))ADDR(QWebEnginePage, setWebChannel), ADDR(ut_helperManager, stub_setWeb));
-//    s.set((void (QWebEngineView::*)(const QUrl &))ADDR(QWebEngineView, load), stub_initweb);
+//    s.set((WpeWebPage * (WpeWebView::*)()) ADDR(WpeWebView, page), ADDR(ut_helperManager, stub_page));
+//    s.set((void (WpeWebPage::*)(QWebChannel *))ADDR(WpeWebPage, setWebChannel), ADDR(ut_helperManager, stub_setWeb));
+//    s.set((void (WpeWebView::*)(const QUrl &))ADDR(WpeWebView, load), stub_initweb);
 //    m_hm->initWeb();
 ////    m_hm->initDbConfig();
 //    m_hm->getModuleInfo();

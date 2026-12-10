@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2022 UnionTech Software Technology Co., Ltd.
+// SPDX-FileCopyrightText: 2022 - 2026 UnionTech Software Technology Co., Ltd.
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -31,7 +31,7 @@ void ut_TitleBarProxy::TearDown()
 
 TEST_F(ut_TitleBarProxy, setBackwardButtonActive)
 {
-    web.web_view_ = new QWebEngineView;
+    web.web_view_ = new WpeWebView;
     m_tbp->setBackwardButtonActive(true);
     ASSERT_TRUE(m_tbp->m_webWindow->m_backButton->isEnabled());
     delete web.web_view_ ;

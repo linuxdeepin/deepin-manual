@@ -1,0 +1,5 @@
+<RCC>
+    <qresource prefix="/view/wpe">
+        <file>webchannel-shim.js</file>
+    </qresource>
+</RCC>

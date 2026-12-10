@@ -28,7 +28,16 @@
 #include <QSignalSpy>
 #include <functional>
 
-QWebChannel * webchannel;
+QWebChannel * webchannel = nullptr;
+
+// 全局 webchannel 由 stub_setWeb 赋值，用例结尾手工 delete。若不置空，
+// 后续用例会 delete 已随宿主窗口销毁的悬空指针（偶发段错误）。
+static void clearWebChannel()
+{
+    delete webchannel;
+    webchannel = nullptr;
+}
+
 ut_web_window_test::ut_web_window_test()
 {
 }
@@ -58,15 +67,15 @@ TEST_F(ut_web_window_test, openjsPage)
 {
     WebWindow *web = new WebWindow;
     Stub s;
-    s.set((QWebEnginePage* (QWebEngineView::*)())ADDR(QWebEngineView, page), ADDR(ut_web_window_test, stub_page));
-    s.set((void (QWebEnginePage::*)(QWebChannel *))ADDR(QWebEnginePage, setWebChannel), ADDR(ut_web_window_test, stub_setWeb));
-    s.set((void (QWebEngineView::*)(const QUrl &))ADDR(QWebEngineView, load), ADDR(ut_web_window_test, stub_initweb));
+    s.set((WpeWebPage* (WpeWebView::*)())ADDR(WpeWebView, page), ADDR(ut_web_window_test, stub_page));
+    s.set((void (WpeWebPage::*)(QWebChannel *))ADDR(WpeWebPage, setWebChannel), ADDR(ut_web_window_test, stub_setWeb));
+    s.set((void (WpeWebView::*)(const QUrl &))ADDR(WpeWebView, load), ADDR(ut_web_window_test, stub_initweb));
 #if (QT_VERSION < QT_VERSION_CHECK(6, 0, 0))
-    s.set((void (QWebEnginePage::*)(const QString&))ADDR(QWebEnginePage, runJavaScript), ADDR(ut_web_window_test, stub_initweb));
+    s.set((void (WpeWebPage::*)(const QString&))ADDR(WpeWebPage, runJavaScript), ADDR(ut_web_window_test, stub_initweb));
 #else
-    s.set((void (QWebEnginePage::*)(const QString&, quint32, const std::function<void(const QVariant &)> &))ADDR(QWebEnginePage, runJavaScript), ADDR(ut_web_window_test, stub_initweb));
+    s.set((void (WpeWebPage::*)(const QString&, quint32, const std::function<void(const QVariant &)> &))ADDR(WpeWebPage, runJavaScript), ADDR(ut_web_window_test, stub_initweb));
 #endif
-    s.set((void (QWebEnginePage::*)(const QColor &))ADDR(QWebEnginePage, setBackgroundColor), ADDR(ut_web_window_test, stub_initweb));
+    s.set((void (WpeWebPage::*)(const QColor &))ADDR(WpeWebPage, setBackgroundColor), ADDR(ut_web_window_test, stub_initweb));
     web->initWeb();
     web->bFinishChannel = true;
     web->openjsPage("deepin-terminal", "查找");
@@ -74,7 +83,7 @@ TEST_F(ut_web_window_test, openjsPage)
     web->openjsPage("", "查找");
 
     web->openjsPage("/deepin-terminal", "查找");
-    delete webchannel;
+    clearWebChannel();
     delete web;
 
 }
@@ -87,7 +96,7 @@ TEST_F(ut_web_window_test, updatePage)
     // initWebView 插入 web_view_ 触发的事件里 WebContentsAdapter::setVisible/isVisible 将空指针崩溃
     WebWindow *web = new WebWindow;
     Stub s;
-    s.set((void (QWebEngineView::*)(const QUrl &))ADDR(QWebEngineView, load), ADDR(ut_web_window_test, stub_initweb));
+    s.set((void (WpeWebView::*)(const QUrl &))ADDR(WpeWebView, load), ADDR(ut_web_window_test, stub_initweb));
     web->initUI();
     web->initWeb();
 
@@ -109,7 +118,7 @@ TEST_F(ut_web_window_test, updatePage)
     ASSERT_EQ(spyBad.at(0).at(0).toStringList().size(), 1);
     ASSERT_EQ(spyBad.at(0).at(0).toStringList().first(), "dde-calendar");
 
-    delete webchannel;
+    clearWebChannel();
     delete web;
 
 }
@@ -217,16 +226,16 @@ TEST_F(ut_web_window_test, eventFilter)
     ASSERT_TRUE(web->search_edit_->lineEdit()->hasFocus());
 
     Stub s;
-    s.set((QWebEnginePage * (QWebEngineView::*)()) ADDR(QWebEngineView, page), ADDR(ut_web_window_test, stub_page));
-    s.set((void (QWebEnginePage::*)(QWebChannel *))ADDR(QWebEnginePage, setWebChannel), ADDR(ut_web_window_test, stub_setWeb));
-    s.set((void (QWebEngineView::*)(const QUrl &))ADDR(QWebEngineView, load), ADDR(ut_web_window_test, stub_initweb));
+    s.set((WpeWebPage * (WpeWebView::*)()) ADDR(WpeWebView, page), ADDR(ut_web_window_test, stub_page));
+    s.set((void (WpeWebPage::*)(QWebChannel *))ADDR(WpeWebPage, setWebChannel), ADDR(ut_web_window_test, stub_setWeb));
+    s.set((void (WpeWebView::*)(const QUrl &))ADDR(WpeWebView, load), ADDR(ut_web_window_test, stub_initweb));
 #if (QT_VERSION < QT_VERSION_CHECK(6, 0, 0))
-    s.set((void (QWebEnginePage::*)(const QString &))ADDR(QWebEnginePage, runJavaScript), ADDR(ut_web_window_test, stub_initweb));
+    s.set((void (WpeWebPage::*)(const QString &))ADDR(WpeWebPage, runJavaScript), ADDR(ut_web_window_test, stub_initweb));
 #else
-    s.set((void (QWebEnginePage::*)(const QString &, quint32, const std::function<void(const QVariant &)> &))ADDR(QWebEnginePage, runJavaScript), ADDR(ut_web_window_test, stub_initweb));
+    s.set((void (WpeWebPage::*)(const QString &, quint32, const std::function<void(const QVariant &)> &))ADDR(WpeWebPage, runJavaScript), ADDR(ut_web_window_test, stub_initweb));
 #endif
-    s.set((QString(QWebEngineView::*)())ADDR(QWebEngineView, selectedText), ADDR(ut_web_window_test, stub_selectText));
-    s.set((void (QWebEnginePage::*)(const QColor &))ADDR(QWebEnginePage, setBackgroundColor), ADDR(ut_web_window_test, stub_initweb));
+    s.set((QString(WpeWebView::*)())ADDR(WpeWebView, selectedText), ADDR(ut_web_window_test, stub_selectText));
+    s.set((void (WpeWebPage::*)(const QColor &))ADDR(WpeWebPage, setBackgroundColor), ADDR(ut_web_window_test, stub_initweb));
     web->initWeb();
 
     QMouseEvent *evnReleaseEnter;
@@ -264,7 +273,7 @@ TEST_F(ut_web_window_test, eventFilter)
     QTest::keyPress(web, Qt::Key_V, Qt::ControlModifier);
     ASSERT_TRUE(web->search_edit_->lineEdit()->hasFocus());
     QTest::keyPress(web, Qt::Key_Enter);
-    delete webchannel;
+    clearWebChannel();
     delete web;
 }
 
@@ -281,15 +290,15 @@ TEST_F(ut_web_window_test, onAppearanceChanged)
     map.insert("QtActiveColor", var);
     WebWindow *web = new WebWindow;
     Stub s;
-    s.set((QWebEnginePage * (QWebEngineView::*)()) ADDR(QWebEngineView, page), ADDR(ut_web_window_test, stub_page));
-    s.set((void (QWebEnginePage::*)(QWebChannel *))ADDR(QWebEnginePage, setWebChannel), ADDR(ut_web_window_test, stub_setWeb));
-    s.set((void (QWebEngineView::*)(const QUrl &))ADDR(QWebEngineView, load), ADDR(ut_web_window_test, stub_initweb));
+    s.set((WpeWebPage * (WpeWebView::*)()) ADDR(WpeWebView, page), ADDR(ut_web_window_test, stub_page));
+    s.set((void (WpeWebPage::*)(QWebChannel *))ADDR(WpeWebPage, setWebChannel), ADDR(ut_web_window_test, stub_setWeb));
+    s.set((void (WpeWebView::*)(const QUrl &))ADDR(WpeWebView, load), ADDR(ut_web_window_test, stub_initweb));
 #if (QT_VERSION < QT_VERSION_CHECK(6, 0, 0))
-    s.set((void (QWebEnginePage::*)(const QString &))ADDR(QWebEnginePage, runJavaScript), ADDR(ut_web_window_test, stub_initweb));
+    s.set((void (WpeWebPage::*)(const QString &))ADDR(WpeWebPage, runJavaScript), ADDR(ut_web_window_test, stub_initweb));
 #else
-    s.set((void (QWebEnginePage::*)(const QString &, quint32, const std::function<void(const QVariant &)> &))ADDR(QWebEnginePage, runJavaScript), ADDR(ut_web_window_test, stub_initweb));
+    s.set((void (WpeWebPage::*)(const QString &, quint32, const std::function<void(const QVariant &)> &))ADDR(WpeWebPage, runJavaScript), ADDR(ut_web_window_test, stub_initweb));
 #endif
-    s.set((void (QWebEnginePage::*)(const QColor &))ADDR(QWebEnginePage, setBackgroundColor), ADDR(ut_web_window_test, stub_initweb));
+    s.set((void (WpeWebPage::*)(const QColor &))ADDR(WpeWebPage, setBackgroundColor), ADDR(ut_web_window_test, stub_initweb));
     web->initWeb();
     QSignalSpy spy(web->manual_proxy_, SIGNAL(iconThemeChanged(const QString &)));
     web->onAppearanceChanged("", map, QStringList());
@@ -305,7 +314,7 @@ TEST_F(ut_web_window_test, onAppearanceChanged)
     mapStandard.insert("StandardFont", varStandard);
 
     web->onAppearanceChanged("", mapStandard, QStringList());
-    delete webchannel;
+    clearWebChannel();
     delete web;
 
 }
@@ -423,9 +432,9 @@ TEST_F(ut_web_window_test, hasWidgetRect)
 
 
 }
-QWebEnginePage* ut_web_window_test::stub_page()
+WpeWebPage* ut_web_window_test::stub_page()
 {
-    return (QWebEnginePage*)this;
+    return (WpeWebPage*)this;
 }
 
 QString ut_web_window_test::stub_selectText() const
@@ -474,21 +483,21 @@ TEST_F(ut_web_window_test, initWeb)
 {
     WebWindow *web = new WebWindow;
     Stub s;
-    s.set((QWebEnginePage* (QWebEngineView::*)())ADDR(QWebEngineView, page), ADDR(ut_web_window_test, stub_page));
-    s.set((void (QWebEnginePage::*)(QWebChannel *))ADDR(QWebEnginePage, setWebChannel), ADDR(ut_web_window_test, stub_setWeb));
-    s.set((void (QWebEngineView::*)(const QUrl &))ADDR(QWebEngineView, load), ADDR(ut_web_window_test, stub_initweb));
+    s.set((WpeWebPage* (WpeWebView::*)())ADDR(WpeWebView, page), ADDR(ut_web_window_test, stub_page));
+    s.set((void (WpeWebPage::*)(QWebChannel *))ADDR(WpeWebPage, setWebChannel), ADDR(ut_web_window_test, stub_setWeb));
+    s.set((void (WpeWebView::*)(const QUrl &))ADDR(WpeWebView, load), ADDR(ut_web_window_test, stub_initweb));
 #if (QT_VERSION < QT_VERSION_CHECK(6, 0, 0))
-    s.set((void (QWebEnginePage::*)(const QString&))ADDR(QWebEnginePage, runJavaScript), ADDR(ut_web_window_test, stub_initweb));
+    s.set((void (WpeWebPage::*)(const QString&))ADDR(WpeWebPage, runJavaScript), ADDR(ut_web_window_test, stub_initweb));
 #else
-    s.set((void (QWebEnginePage::*)(const QString&, quint32, const std::function<void(const QVariant &)> &))ADDR(QWebEnginePage, runJavaScript), ADDR(ut_web_window_test, stub_initweb));
+    s.set((void (WpeWebPage::*)(const QString&, quint32, const std::function<void(const QVariant &)> &))ADDR(WpeWebPage, runJavaScript), ADDR(ut_web_window_test, stub_initweb));
 #endif
-    s.set((void (QWebEnginePage::*)(const QColor &))ADDR(QWebEnginePage, setBackgroundColor), ADDR(ut_web_window_test, stub_initweb));
+    s.set((void (WpeWebPage::*)(const QColor &))ADDR(WpeWebPage, setBackgroundColor), ADDR(ut_web_window_test, stub_initweb));
     web->initWeb();
     QSettings *setting = ConfigManager::getInstance()->getSettings();
     setting->beginGroup(QString(kConfigAppList));
     ASSERT_FALSE(setting->value("dde").toBool());
     setting->endGroup();
-    delete webchannel;
+    clearWebChannel();
     delete web;
 
 }
@@ -508,20 +517,20 @@ TEST_F(ut_web_window_test, onWebPageLoadProgress)
 {
     WebWindow *web = new WebWindow;
     Stub s;
-    s.set((QWebEnginePage* (QWebEngineView::*)())ADDR(QWebEngineView, page), ADDR(ut_web_window_test, stub_page));
-    s.set((void (QWebEnginePage::*)(QWebChannel *))ADDR(QWebEnginePage, setWebChannel), ADDR(ut_web_window_test, stub_setWeb));
-    s.set((void (QWebEngineView::*)(const QUrl &))ADDR(QWebEngineView, load), ADDR(ut_web_window_test, stub_initweb));
+    s.set((WpeWebPage* (WpeWebView::*)())ADDR(WpeWebView, page), ADDR(ut_web_window_test, stub_page));
+    s.set((void (WpeWebPage::*)(QWebChannel *))ADDR(WpeWebPage, setWebChannel), ADDR(ut_web_window_test, stub_setWeb));
+    s.set((void (WpeWebView::*)(const QUrl &))ADDR(WpeWebView, load), ADDR(ut_web_window_test, stub_initweb));
 #if (QT_VERSION < QT_VERSION_CHECK(6, 0, 0))
-    s.set((void (QWebEnginePage::*)(const QString&))ADDR(QWebEnginePage, runJavaScript), ADDR(ut_web_window_test, stub_initweb));
+    s.set((void (WpeWebPage::*)(const QString&))ADDR(WpeWebPage, runJavaScript), ADDR(ut_web_window_test, stub_initweb));
 #else
-    s.set((void (QWebEnginePage::*)(const QString&, quint32, const std::function<void(const QVariant &)> &))ADDR(QWebEnginePage, runJavaScript), ADDR(ut_web_window_test, stub_initweb));
+    s.set((void (WpeWebPage::*)(const QString&, quint32, const std::function<void(const QVariant &)> &))ADDR(WpeWebPage, runJavaScript), ADDR(ut_web_window_test, stub_initweb));
 #endif
-    s.set((void (QWebEnginePage::*)(const QColor &))ADDR(QWebEnginePage, setBackgroundColor), ADDR(ut_web_window_test, stub_initweb));
+    s.set((void (WpeWebPage::*)(const QColor &))ADDR(WpeWebPage, setBackgroundColor), ADDR(ut_web_window_test, stub_initweb));
     s.set((bool (Dtk::Widget::DSpinner::*)())ADDR(Dtk::Widget::DSpinner, isPlaying), ADDR(ut_web_window_test, stub_isValid));
     web->initWeb();
     web->onWebPageLoadProgress(30);
     ASSERT_FALSE(web->m_spinner->isVisible());
-    delete webchannel;
+    clearWebChannel();
     delete web;
 
 }
@@ -529,40 +538,40 @@ TEST_F(ut_web_window_test, onSearchResultClicked)
 {
     WebWindow *web = new WebWindow;
     Stub s;
-    s.set((QWebEnginePage* (QWebEngineView::*)())ADDR(QWebEngineView, page), ADDR(ut_web_window_test, stub_page));
-    s.set((void (QWebEnginePage::*)(QWebChannel *))ADDR(QWebEnginePage, setWebChannel), ADDR(ut_web_window_test, stub_setWeb));
-    s.set((void (QWebEngineView::*)(const QUrl &))ADDR(QWebEngineView, load), ADDR(ut_web_window_test, stub_initweb));
+    s.set((WpeWebPage* (WpeWebView::*)())ADDR(WpeWebView, page), ADDR(ut_web_window_test, stub_page));
+    s.set((void (WpeWebPage::*)(QWebChannel *))ADDR(WpeWebPage, setWebChannel), ADDR(ut_web_window_test, stub_setWeb));
+    s.set((void (WpeWebView::*)(const QUrl &))ADDR(WpeWebView, load), ADDR(ut_web_window_test, stub_initweb));
 #if (QT_VERSION < QT_VERSION_CHECK(6, 0, 0))
-    s.set((void (QWebEnginePage::*)(const QString&))ADDR(QWebEnginePage, runJavaScript), ADDR(ut_web_window_test, stub_initweb));
+    s.set((void (WpeWebPage::*)(const QString&))ADDR(WpeWebPage, runJavaScript), ADDR(ut_web_window_test, stub_initweb));
 #else
-    s.set((void (QWebEnginePage::*)(const QString&, quint32, const std::function<void(const QVariant &)> &))ADDR(QWebEnginePage, runJavaScript), ADDR(ut_web_window_test, stub_initweb));
+    s.set((void (WpeWebPage::*)(const QString&, quint32, const std::function<void(const QVariant &)> &))ADDR(WpeWebPage, runJavaScript), ADDR(ut_web_window_test, stub_initweb));
 #endif
-    s.set((void (QWebEnginePage::*)(const QColor &))ADDR(QWebEnginePage, setBackgroundColor), ADDR(ut_web_window_test, stub_initweb));
+    s.set((void (WpeWebPage::*)(const QColor &))ADDR(WpeWebPage, setBackgroundColor), ADDR(ut_web_window_test, stub_initweb));
 
     web->initWeb();
     SearchAnchorResult result;
     web->onSearchResultClicked(result);
-    delete webchannel;
+    clearWebChannel();
     delete web;
 }
 TEST_F(ut_web_window_test, onSearchButtonClicked)
 {
     WebWindow *web = new WebWindow;
     Stub s;
-    s.set((QWebEnginePage* (QWebEngineView::*)())ADDR(QWebEngineView, page), ADDR(ut_web_window_test, stub_page));
-    s.set((void (QWebEnginePage::*)(QWebChannel *))ADDR(QWebEnginePage, setWebChannel), ADDR(ut_web_window_test, stub_setWeb));
-    s.set((void (QWebEngineView::*)(const QUrl &))ADDR(QWebEngineView, load), ADDR(ut_web_window_test, stub_initweb));
+    s.set((WpeWebPage* (WpeWebView::*)())ADDR(WpeWebView, page), ADDR(ut_web_window_test, stub_page));
+    s.set((void (WpeWebPage::*)(QWebChannel *))ADDR(WpeWebPage, setWebChannel), ADDR(ut_web_window_test, stub_setWeb));
+    s.set((void (WpeWebView::*)(const QUrl &))ADDR(WpeWebView, load), ADDR(ut_web_window_test, stub_initweb));
 #if (QT_VERSION < QT_VERSION_CHECK(6, 0, 0))
-    s.set((void (QWebEnginePage::*)(const QString&))ADDR(QWebEnginePage, runJavaScript), ADDR(ut_web_window_test, stub_initweb));
+    s.set((void (WpeWebPage::*)(const QString&))ADDR(WpeWebPage, runJavaScript), ADDR(ut_web_window_test, stub_initweb));
 #else
-    s.set((void (QWebEnginePage::*)(const QString&, quint32, const std::function<void(const QVariant &)> &))ADDR(QWebEnginePage, runJavaScript), ADDR(ut_web_window_test, stub_initweb));
+    s.set((void (WpeWebPage::*)(const QString&, quint32, const std::function<void(const QVariant &)> &))ADDR(WpeWebPage, runJavaScript), ADDR(ut_web_window_test, stub_initweb));
 #endif
-    s.set((void (QWebEnginePage::*)(const QColor &))ADDR(QWebEnginePage, setBackgroundColor), ADDR(ut_web_window_test, stub_initweb));
+    s.set((void (WpeWebPage::*)(const QColor &))ADDR(WpeWebPage, setBackgroundColor), ADDR(ut_web_window_test, stub_initweb));
 
     web->initWeb();
     web->onSearchButtonClicked();
     ASSERT_TRUE(web->completion_window_->isHidden());
-    delete webchannel;
+    clearWebChannel();
     delete web;
 
 }
@@ -570,20 +579,20 @@ TEST_F(ut_web_window_test, settingContextMenu)
 {
     WebWindow *web = new WebWindow;
     Stub s;
-    s.set((QWebEnginePage* (QWebEngineView::*)())ADDR(QWebEngineView, page), ADDR(ut_web_window_test, stub_page));
-    s.set((void (QWebEnginePage::*)(QWebChannel *))ADDR(QWebEnginePage, setWebChannel), ADDR(ut_web_window_test, stub_setWeb));
-    s.set((void (QWebEngineView::*)(const QUrl &))ADDR(QWebEngineView, load), ADDR(ut_web_window_test, stub_initweb));
+    s.set((WpeWebPage* (WpeWebView::*)())ADDR(WpeWebView, page), ADDR(ut_web_window_test, stub_page));
+    s.set((void (WpeWebPage::*)(QWebChannel *))ADDR(WpeWebPage, setWebChannel), ADDR(ut_web_window_test, stub_setWeb));
+    s.set((void (WpeWebView::*)(const QUrl &))ADDR(WpeWebView, load), ADDR(ut_web_window_test, stub_initweb));
 #if (QT_VERSION < QT_VERSION_CHECK(6, 0, 0))
-    s.set((void (QWebEnginePage::*)(const QString&))ADDR(QWebEnginePage, runJavaScript), ADDR(ut_web_window_test, stub_initweb));
+    s.set((void (WpeWebPage::*)(const QString&))ADDR(WpeWebPage, runJavaScript), ADDR(ut_web_window_test, stub_initweb));
 #else
-    s.set((void (QWebEnginePage::*)(const QString&, quint32, const std::function<void(const QVariant &)> &))ADDR(QWebEnginePage, runJavaScript), ADDR(ut_web_window_test, stub_initweb));
+    s.set((void (WpeWebPage::*)(const QString&, quint32, const std::function<void(const QVariant &)> &))ADDR(WpeWebPage, runJavaScript), ADDR(ut_web_window_test, stub_initweb));
 #endif
-    s.set((void (QWebEnginePage::*)(const QColor &))ADDR(QWebEnginePage, setBackgroundColor), ADDR(ut_web_window_test, stub_initweb));
+    s.set((void (WpeWebPage::*)(const QColor &))ADDR(WpeWebPage, setBackgroundColor), ADDR(ut_web_window_test, stub_initweb));
 
     web->initWeb();
     web->settingContextMenu();
     ASSERT_EQ(web->web_view_->contextMenuPolicy(), Qt::CustomContextMenu);
-    delete webchannel;
+    clearWebChannel();
     delete web;
 }
 
@@ -602,21 +611,21 @@ TEST_F(ut_web_window_test, setHashWordColor)
 {
     WebWindow *web = new WebWindow;
     Stub s;
-    s.set((QWebEnginePage* (QWebEngineView::*)())ADDR(QWebEngineView, page), ADDR(ut_web_window_test, stub_page));
-    s.set((void (QWebEnginePage::*)(QWebChannel *))ADDR(QWebEnginePage, setWebChannel), ADDR(ut_web_window_test, stub_setWeb));
-    s.set((void (QWebEngineView::*)(const QUrl &))ADDR(QWebEngineView, load), ADDR(ut_web_window_test, stub_initweb));
+    s.set((WpeWebPage* (WpeWebView::*)())ADDR(WpeWebView, page), ADDR(ut_web_window_test, stub_page));
+    s.set((void (WpeWebPage::*)(QWebChannel *))ADDR(WpeWebPage, setWebChannel), ADDR(ut_web_window_test, stub_setWeb));
+    s.set((void (WpeWebView::*)(const QUrl &))ADDR(WpeWebView, load), ADDR(ut_web_window_test, stub_initweb));
 #if (QT_VERSION < QT_VERSION_CHECK(6, 0, 0))
-    s.set((void (QWebEnginePage::*)(const QString&))ADDR(QWebEnginePage, runJavaScript), ADDR(ut_web_window_test, stub_initweb));
+    s.set((void (WpeWebPage::*)(const QString&))ADDR(WpeWebPage, runJavaScript), ADDR(ut_web_window_test, stub_initweb));
 #else
-    s.set((void (QWebEnginePage::*)(const QString&, quint32, const std::function<void(const QVariant &)> &))ADDR(QWebEnginePage, runJavaScript), ADDR(ut_web_window_test, stub_initweb));
+    s.set((void (WpeWebPage::*)(const QString&, quint32, const std::function<void(const QVariant &)> &))ADDR(WpeWebPage, runJavaScript), ADDR(ut_web_window_test, stub_initweb));
 #endif
-    s.set((void (QWebEnginePage::*)(const QColor &))ADDR(QWebEnginePage, setBackgroundColor), ADDR(ut_web_window_test, stub_initweb));
+    s.set((void (WpeWebPage::*)(const QColor &))ADDR(WpeWebPage, setBackgroundColor), ADDR(ut_web_window_test, stub_initweb));
 
     web->initWeb();
     web->setHashWordColor();
     QColor Color = DGuiApplicationHelper::instance()->applicationPalette().highlight().color();
     ASSERT_EQ(web->completion_window_->search_button_->myColor, Color);
-    delete webchannel;
+    clearWebChannel();
     delete web;
     //webchannel= nullptr;
 }
@@ -626,15 +635,15 @@ TEST_F(ut_web_window_test, onChannelFinish)
     WebWindow *web = new WebWindow;
     QSignalSpy spy(web, SIGNAL(manualSearchByKeyword(const QString &)));
     Stub s;
-    s.set((QWebEnginePage* (QWebEngineView::*)())ADDR(QWebEngineView, page), ADDR(ut_web_window_test, stub_page));
-    s.set((void (QWebEnginePage::*)(QWebChannel *))ADDR(QWebEnginePage, setWebChannel), ADDR(ut_web_window_test, stub_setWeb));
-    s.set((void (QWebEngineView::*)(const QUrl &))ADDR(QWebEngineView, load), ADDR(ut_web_window_test, stub_initweb));
+    s.set((WpeWebPage* (WpeWebView::*)())ADDR(WpeWebView, page), ADDR(ut_web_window_test, stub_page));
+    s.set((void (WpeWebPage::*)(QWebChannel *))ADDR(WpeWebPage, setWebChannel), ADDR(ut_web_window_test, stub_setWeb));
+    s.set((void (WpeWebView::*)(const QUrl &))ADDR(WpeWebView, load), ADDR(ut_web_window_test, stub_initweb));
 #if (QT_VERSION < QT_VERSION_CHECK(6, 0, 0))
-    s.set((void (QWebEnginePage::*)(const QString&))ADDR(QWebEnginePage, runJavaScript), ADDR(ut_web_window_test, stub_initweb));
+    s.set((void (WpeWebPage::*)(const QString&))ADDR(WpeWebPage, runJavaScript), ADDR(ut_web_window_test, stub_initweb));
 #else
-    s.set((void (QWebEnginePage::*)(const QString&, quint32, const std::function<void(const QVariant &)> &))ADDR(QWebEnginePage, runJavaScript), ADDR(ut_web_window_test, stub_initweb));
+    s.set((void (WpeWebPage::*)(const QString&, quint32, const std::function<void(const QVariant &)> &))ADDR(WpeWebPage, runJavaScript), ADDR(ut_web_window_test, stub_initweb));
 #endif
-    s.set((void (QWebEnginePage::*)(const QColor &))ADDR(QWebEnginePage, setBackgroundColor), ADDR(ut_web_window_test, stub_initweb));
+    s.set((void (WpeWebPage::*)(const QColor &))ADDR(WpeWebPage, setBackgroundColor), ADDR(ut_web_window_test, stub_initweb));
 
     web->initWeb();
     web->app_name_ = "";
@@ -651,7 +660,7 @@ TEST_F(ut_web_window_test, onChannelFinish)
     web->keyword_ = "11";
     web->onChannelFinish();
     ASSERT_EQ(spy.count(), 1);
-    delete webchannel;
+    clearWebChannel();
     delete web;
 }
 
@@ -661,20 +670,20 @@ TEST_F(ut_web_window_test, slot_ThemeChanged_001)
     Stub s;
     s.set(ADDR(Utils, judgeWayLand), ADDR(ut_web_window_test, stub_isValidfalse));
     WebWindow *web = new WebWindow;
-    s.set((QWebEnginePage* (QWebEngineView::*)())ADDR(QWebEngineView, page), ADDR(ut_web_window_test, stub_page));
-    s.set((void (QWebEnginePage::*)(QWebChannel *))ADDR(QWebEnginePage, setWebChannel), ADDR(ut_web_window_test, stub_setWeb));
-    s.set((void (QWebEngineView::*)(const QUrl &))ADDR(QWebEngineView, load), ADDR(ut_web_window_test, stub_initweb));
+    s.set((WpeWebPage* (WpeWebView::*)())ADDR(WpeWebView, page), ADDR(ut_web_window_test, stub_page));
+    s.set((void (WpeWebPage::*)(QWebChannel *))ADDR(WpeWebPage, setWebChannel), ADDR(ut_web_window_test, stub_setWeb));
+    s.set((void (WpeWebView::*)(const QUrl &))ADDR(WpeWebView, load), ADDR(ut_web_window_test, stub_initweb));
 #if (QT_VERSION < QT_VERSION_CHECK(6, 0, 0))
-    s.set((void (QWebEnginePage::*)(const QString&))ADDR(QWebEnginePage, runJavaScript), ADDR(ut_web_window_test, stub_initweb));
+    s.set((void (WpeWebPage::*)(const QString&))ADDR(WpeWebPage, runJavaScript), ADDR(ut_web_window_test, stub_initweb));
 #else
-    s.set((void (QWebEnginePage::*)(const QString&, quint32, const std::function<void(const QVariant &)> &))ADDR(QWebEnginePage, runJavaScript), ADDR(ut_web_window_test, stub_initweb));
+    s.set((void (WpeWebPage::*)(const QString&, quint32, const std::function<void(const QVariant &)> &))ADDR(WpeWebPage, runJavaScript), ADDR(ut_web_window_test, stub_initweb));
 #endif
-    s.set((void (QWebEnginePage::*)(const QColor &))ADDR(QWebEnginePage, setBackgroundColor), ADDR(ut_web_window_test, stub_initweb));
+    s.set((void (WpeWebPage::*)(const QColor &))ADDR(WpeWebPage, setBackgroundColor), ADDR(ut_web_window_test, stub_initweb));
     s.set((DGuiApplicationHelper::ColorType (DGuiApplicationHelper::*)() const)ADDR(DGuiApplicationHelper, themeType), ADDR(ut_web_window_test, stub_themeType));
 
     web->initWeb();
     web->slot_ThemeChanged();
-    delete webchannel;
+    clearWebChannel();
     delete web;
 }
 
@@ -683,15 +692,15 @@ TEST_F(ut_web_window_test, slot_ThemeChanged_002)
     Stub s;
     s.set(ADDR(Utils, judgeWayLand), ADDR(ut_web_window_test, stub_isValid));
     WebWindow *web = new WebWindow;
-    s.set((QWebEnginePage* (QWebEngineView::*)())ADDR(QWebEngineView, page), ADDR(ut_web_window_test, stub_page));
-    s.set((void (QWebEnginePage::*)(QWebChannel *))ADDR(QWebEnginePage, setWebChannel), ADDR(ut_web_window_test, stub_setWeb));
-    s.set((void (QWebEngineView::*)(const QUrl &))ADDR(QWebEngineView, load), ADDR(ut_web_window_test, stub_initweb));
+    s.set((WpeWebPage* (WpeWebView::*)())ADDR(WpeWebView, page), ADDR(ut_web_window_test, stub_page));
+    s.set((void (WpeWebPage::*)(QWebChannel *))ADDR(WpeWebPage, setWebChannel), ADDR(ut_web_window_test, stub_setWeb));
+    s.set((void (WpeWebView::*)(const QUrl &))ADDR(WpeWebView, load), ADDR(ut_web_window_test, stub_initweb));
 #if (QT_VERSION < QT_VERSION_CHECK(6, 0, 0))
-    s.set((void (QWebEnginePage::*)(const QString&))ADDR(QWebEnginePage, runJavaScript), ADDR(ut_web_window_test, stub_initweb));
+    s.set((void (WpeWebPage::*)(const QString&))ADDR(WpeWebPage, runJavaScript), ADDR(ut_web_window_test, stub_initweb));
 #else
-    s.set((void (QWebEnginePage::*)(const QString&, quint32, const std::function<void(const QVariant &)> &))ADDR(QWebEnginePage, runJavaScript), ADDR(ut_web_window_test, stub_initweb));
+    s.set((void (WpeWebPage::*)(const QString&, quint32, const std::function<void(const QVariant &)> &))ADDR(WpeWebPage, runJavaScript), ADDR(ut_web_window_test, stub_initweb));
 #endif
-    s.set((void (QWebEnginePage::*)(const QColor &))ADDR(QWebEnginePage, setBackgroundColor), ADDR(ut_web_window_test, stub_initweb));
+    s.set((void (WpeWebPage::*)(const QColor &))ADDR(WpeWebPage, setBackgroundColor), ADDR(ut_web_window_test, stub_initweb));
     s.set((DGuiApplicationHelper::ColorType (DGuiApplicationHelper::*)() const)ADDR(DGuiApplicationHelper, themeType), ADDR(ut_web_window_test, stub_themeType));
 
     web->initWeb();
@@ -722,7 +731,7 @@ TEST_F(ut_web_window_test, slot_ThemeChanged_002)
         EXPECT_EQ(clor, Qt::white);
     }
 
-    delete webchannel;
+    clearWebChannel();
     delete web;
 }
 
@@ -730,19 +739,19 @@ TEST_F(ut_web_window_test, cancelTextChanged)
 {
     WebWindow *web = new WebWindow;
     Stub s;
-    s.set((QWebEnginePage* (QWebEngineView::*)())ADDR(QWebEngineView, page), ADDR(ut_web_window_test, stub_page));
-    s.set((void (QWebEnginePage::*)(QWebChannel *))ADDR(QWebEnginePage, setWebChannel), ADDR(ut_web_window_test, stub_setWeb));
-    s.set((void (QWebEngineView::*)(const QUrl &))ADDR(QWebEngineView, load), ADDR(ut_web_window_test, stub_initweb));
+    s.set((WpeWebPage* (WpeWebView::*)())ADDR(WpeWebView, page), ADDR(ut_web_window_test, stub_page));
+    s.set((void (WpeWebPage::*)(QWebChannel *))ADDR(WpeWebPage, setWebChannel), ADDR(ut_web_window_test, stub_setWeb));
+    s.set((void (WpeWebView::*)(const QUrl &))ADDR(WpeWebView, load), ADDR(ut_web_window_test, stub_initweb));
 #if (QT_VERSION < QT_VERSION_CHECK(6, 0, 0))
-    s.set((void (QWebEnginePage::*)(const QString&))ADDR(QWebEnginePage, runJavaScript), ADDR(ut_web_window_test, stub_initweb));
+    s.set((void (WpeWebPage::*)(const QString&))ADDR(WpeWebPage, runJavaScript), ADDR(ut_web_window_test, stub_initweb));
 #else
-    s.set((void (QWebEnginePage::*)(const QString&, quint32, const std::function<void(const QVariant &)> &))ADDR(QWebEnginePage, runJavaScript), ADDR(ut_web_window_test, stub_initweb));
+    s.set((void (WpeWebPage::*)(const QString&, quint32, const std::function<void(const QVariant &)> &))ADDR(WpeWebPage, runJavaScript), ADDR(ut_web_window_test, stub_initweb));
 #endif
-    s.set((void (QWebEnginePage::*)(const QColor &))ADDR(QWebEnginePage, setBackgroundColor), ADDR(ut_web_window_test, stub_initweb));
+    s.set((void (WpeWebPage::*)(const QColor &))ADDR(WpeWebPage, setBackgroundColor), ADDR(ut_web_window_test, stub_initweb));
     web->initWeb();
     web->cancelTextChanged();
     ASSERT_EQ(web->web_view_->contextMenuPolicy(), Qt::NoContextMenu);
-    delete webchannel;
+    clearWebChannel();
     delete  web;
 }
 
