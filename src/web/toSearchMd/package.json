@@ -12,6 +12,6 @@
     "cheerio": "^1.0.0-rc.3",
     "expose-loader": "^1.0.1",
     "marked": "^1.2.3",
-    "webpack": "^3.5.5"
+    "webpack": "^5.113.0"
   }
 }
