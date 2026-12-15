@@ -4,17 +4,17 @@
 <context>
     <name>ManualProxy</name>
     <message>
-        <location filename="../src/view/manual_proxy.cpp" line="322"/>
+        <location filename="../src/view/manual_proxy.cpp" line="324"/>
         <source>Learn Basic Operations</source>
         <translation>了解基本操作</translation>
     </message>
     <message>
-        <location filename="../src/view/manual_proxy.cpp" line="324"/>
+        <location filename="../src/view/manual_proxy.cpp" line="326"/>
         <source>Common Application Libraries</source>
         <translation>常用应用库</translation>
     </message>
     <message>
-        <location filename="../src/view/manual_proxy.cpp" line="326"/>
+        <location filename="../src/view/manual_proxy.cpp" line="328"/>
         <source>Desktop Environment</source>
         <translation>桌面环境</translation>
     </message>
@@ -28,23 +28,23 @@
         <translation>在全文中搜索“%1”</translation>
     </message>
     <message>
-        <location filename="../src/view/web_window.cpp" line="301"/>
+        <location filename="../src/view/web_window.cpp" line="323"/>
         <source>The content was updated</source>
         <translation>当前内容已更新</translation>
     </message>
     <message>
-        <location filename="../src/view/web_window.cpp" line="624"/>
+        <location filename="../src/view/web_window.cpp" line="646"/>
         <source>Search</source>
         <translation>搜索</translation>
     </message>
     <message>
-        <location filename="../src/view/web_window.cpp" line="627"/>
         <location filename="../src/view/i18n_proxy.cpp" line="31"/>
+        <location filename="../src/view/web_window.cpp" line="649"/>
         <source>Support</source>
         <translation>服务与支持</translation>
     </message>
     <message>
-        <location filename="../src/view/web_window.cpp" line="836"/>
+        <location filename="../src/view/web_window.cpp" line="861"/>
         <source>Copy</source>
         <translation>复制</translation>
     </message>
@@ -104,12 +104,12 @@
         <translation>应用商店</translation>
     </message>
     <message>
-        <location filename="../src/app/dman.cpp" line="105"/>
+        <location filename="../src/app/dman.cpp" line="108"/>
         <source>Manual</source>
         <translation>帮助手册</translation>
     </message>
     <message>
-        <location filename="../src/app/dman.cpp" line="106"/>
+        <location filename="../src/app/dman.cpp" line="109"/>
         <source>Manual is designed to help users learn the operating system and its applications, providing specific instructions and function descriptions.</source>
         <translation>帮助手册为帮助用户了解此操作系统及其系列应用，提供具体的使用方法和功能说明。</translation>
     </message>
@@ -117,12 +117,12 @@
 <context>
     <name>WebWindow</name>
     <message>
-        <location filename="../src/view/web_window.cpp" line="765"/>
+        <location filename="../src/view/web_window.cpp" line="790"/>
         <source>Ctrl+Alt+F</source>
         <translation>Ctrl+Alt+F</translation>
     </message>
     <message>
-        <location filename="../src/view/web_window.cpp" line="780"/>
+        <location filename="../src/view/web_window.cpp" line="805"/>
         <source>Ctrl+F</source>
         <translation>Ctrl+F</translation>
     </message>
