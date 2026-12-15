@@ -4,7 +4,7 @@
     <message>
         <location filename="../src/view/manual_proxy.cpp" line="363"/>
         <source>Learn Basic Operations</source>
-        <translation>Lär dig grundläggande åtgärder</translation>
+        <translation>Lär dig utföra grundläggande uppgifter</translation>
     </message>
     <message>
         <location filename="../src/view/manual_proxy.cpp" line="366"/>
@@ -109,7 +109,7 @@
     <message>
         <location filename="../src/app/dman.cpp" line="137"/>
         <source>Manual is designed to help users learn the operating system and its applications, providing specific instructions and function descriptions.</source>
-        <translation>Handboken hjälper användare att lära sig operativsystemet och dess program genom konkreta anvisningar och funktionsbeskrivningar.</translation>
+        <translation>Handboken hjälper dig att lära dig operativsystemet och dess program genom konkreta anvisningar och funktionsbeskrivningar.</translation>
     </message>
 </context>
 <context>
