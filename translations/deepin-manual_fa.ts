@@ -6,17 +6,17 @@
     <message>
         <location filename="../src/view/manual_proxy.cpp" line="324"/>
         <source>Learn Basic Operations</source>
-        <translation type="unfinished"></translation>
+        <translation>یادگیری عملیات پایه</translation>
     </message>
     <message>
         <location filename="../src/view/manual_proxy.cpp" line="326"/>
         <source>Common Application Libraries</source>
-        <translation type="unfinished"></translation>
+        <translation>کتابخانه‌های رایج برنامه‌ها</translation>
     </message>
     <message>
         <location filename="../src/view/manual_proxy.cpp" line="328"/>
         <source>Desktop Environment</source>
-        <translation type="unfinished"></translation>
+        <translation>محیط دسکتاپ</translation>
     </message>
 </context>
 <context>
@@ -25,93 +25,93 @@
         <location filename="../src/view/widget/search_completion_window.cpp" line="163"/>
         <location filename="../src/view/widget/search_completion_window.cpp" line="249"/>
         <source>Search for &quot;%1&quot; in the full text</source>
-        <translation type="unfinished"></translation>
+        <translation>جستجوی «%1» در متن کامل</translation>
     </message>
     <message>
         <location filename="../src/view/web_window.cpp" line="323"/>
         <source>The content was updated</source>
-        <translation type="unfinished"></translation>
+        <translation>محتوا به‌روزرسانی شد</translation>
     </message>
     <message>
         <location filename="../src/view/web_window.cpp" line="646"/>
         <source>Search</source>
-        <translation type="unfinished"></translation>
+        <translation>جستجو</translation>
     </message>
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="31"/>
         <location filename="../src/view/web_window.cpp" line="649"/>
         <source>Support</source>
-        <translation type="unfinished"></translation>
+        <translation>پشتیبانی</translation>
     </message>
     <message>
         <location filename="../src/view/web_window.cpp" line="861"/>
         <source>Copy</source>
-        <translation type="unfinished"></translation>
+        <translation>کپی</translation>
     </message>
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="21"/>
         <source>Quick Start</source>
-        <translation type="unfinished"></translation>
+        <translation>شروع سریع</translation>
     </message>
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="22"/>
         <source>Video Guide</source>
-        <translation type="unfinished"></translation>
+        <translation>راهنمای ویدیویی</translation>
     </message>
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="23"/>
         <source>System</source>
-        <translation type="unfinished"></translation>
+        <translation>سیستم</translation>
     </message>
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="24"/>
         <source>Applications</source>
-        <translation type="unfinished"></translation>
+        <translation>برنامه‌ها</translation>
     </message>
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="25"/>
         <source>No search results</source>
-        <translation type="unfinished"></translation>
+        <translation>هیچ نتیجه‌ای یافت نشد</translation>
     </message>
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="26"/>
         <source>Home</source>
-        <translation type="unfinished"></translation>
+        <translation>خانه</translation>
     </message>
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="27"/>
         <source>  result</source>
-        <translation type="unfinished"></translation>
+        <translation>  نتیجه</translation>
     </message>
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="28"/>
         <source>  results</source>
-        <translation type="unfinished"></translation>
+        <translation>  نتایج</translation>
     </message>
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="29"/>
         <source>Click to view </source>
-        <translation type="unfinished"></translation>
+        <translation>برای مشاهده کلیک کنید </translation>
     </message>
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="30"/>
         <source>View all</source>
-        <translation type="unfinished"></translation>
+        <translation>مشاهده همه</translation>
     </message>
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="32"/>
         <source>App Store</source>
-        <translation type="unfinished"></translation>
+        <translation>فروشگاه برنامه‌ها</translation>
     </message>
     <message>
         <location filename="../src/app/dman.cpp" line="108"/>
         <source>Manual</source>
-        <translation type="unfinished"></translation>
+        <translation>راهنما</translation>
     </message>
     <message>
         <location filename="../src/app/dman.cpp" line="109"/>
         <source>Manual is designed to help users learn the operating system and its applications, providing specific instructions and function descriptions.</source>
-        <translation type="unfinished"></translation>
+        <translation>راهنما برای کمک به کاربران در یادگیری سیستم‌عامل و برنامه‌های آن طراحی شده است و دستورالعمل‌ها و توضیحات عملکردی مشخصی ارائه می‌دهد.</translation>
     </message>
 </context>
 <context>
@@ -119,12 +119,12 @@
     <message>
         <location filename="../src/view/web_window.cpp" line="790"/>
         <source>Ctrl+Alt+F</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+Alt+F</translation>
     </message>
     <message>
         <location filename="../src/view/web_window.cpp" line="805"/>
         <source>Ctrl+F</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+F</translation>
     </message>
 </context>
 </TS>

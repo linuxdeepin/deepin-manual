@@ -6,17 +6,17 @@
     <message>
         <location filename="../src/view/manual_proxy.cpp" line="324"/>
         <source>Learn Basic Operations</source>
-        <translation type="unfinished"></translation>
+        <translation>Naučite osnovne radnje</translation>
     </message>
     <message>
         <location filename="../src/view/manual_proxy.cpp" line="326"/>
         <source>Common Application Libraries</source>
-        <translation type="unfinished"></translation>
+        <translation>Uobičajene biblioteke aplikacija</translation>
     </message>
     <message>
         <location filename="../src/view/manual_proxy.cpp" line="328"/>
         <source>Desktop Environment</source>
-        <translation type="unfinished"></translation>
+        <translation>Radno okruženje</translation>
     </message>
 </context>
 <context>
@@ -30,7 +30,7 @@
     <message>
         <location filename="../src/view/web_window.cpp" line="323"/>
         <source>The content was updated</source>
-        <translation type="unfinished"></translation>
+        <translation>Sadržaj je ažuriran</translation>
     </message>
     <message>
         <location filename="../src/view/web_window.cpp" line="646"/>
@@ -51,12 +51,12 @@
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="21"/>
         <source>Quick Start</source>
-        <translation type="unfinished"></translation>
+        <translation>Brzi početak</translation>
     </message>
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="22"/>
         <source>Video Guide</source>
-        <translation type="unfinished"></translation>
+        <translation>Video vodič</translation>
     </message>
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="23"/>
@@ -91,27 +91,27 @@
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="29"/>
         <source>Click to view </source>
-        <translation type="unfinished"></translation>
+        <translation>Kliknite za prikaz </translation>
     </message>
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="30"/>
         <source>View all</source>
-        <translation type="unfinished"></translation>
+        <translation>Prikaži sve</translation>
     </message>
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="32"/>
         <source>App Store</source>
-        <translation type="unfinished"></translation>
+        <translation>Trgovina aplikacijama</translation>
     </message>
     <message>
         <location filename="../src/app/dman.cpp" line="108"/>
         <source>Manual</source>
-        <translation type="unfinished"></translation>
+        <translation>Priručnik</translation>
     </message>
     <message>
         <location filename="../src/app/dman.cpp" line="109"/>
         <source>Manual is designed to help users learn the operating system and its applications, providing specific instructions and function descriptions.</source>
-        <translation type="unfinished"></translation>
+        <translation>Priručnik je osmišljen da pomogne korisnicima naučiti operativni sustav i njegove aplikacije, pružajući konkretne upute i opise funkcija.</translation>
     </message>
 </context>
 <context>

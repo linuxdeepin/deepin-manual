@@ -6,17 +6,17 @@
     <message>
         <location filename="../src/view/manual_proxy.cpp" line="324"/>
         <source>Learn Basic Operations</source>
-        <translation type="unfinished"></translation>
+        <translation>Lærðu grunnaðgerðir</translation>
     </message>
     <message>
         <location filename="../src/view/manual_proxy.cpp" line="326"/>
         <source>Common Application Libraries</source>
-        <translation type="unfinished"></translation>
+        <translation>Algengar forritasöfn</translation>
     </message>
     <message>
         <location filename="../src/view/manual_proxy.cpp" line="328"/>
         <source>Desktop Environment</source>
-        <translation type="unfinished"></translation>
+        <translation>Skjáborðsumhverfi</translation>
     </message>
 </context>
 <context>
@@ -25,93 +25,93 @@
         <location filename="../src/view/widget/search_completion_window.cpp" line="163"/>
         <location filename="../src/view/widget/search_completion_window.cpp" line="249"/>
         <source>Search for &quot;%1&quot; in the full text</source>
-        <translation type="unfinished"></translation>
+        <translation>Leita að „%1“ í öllum textanum</translation>
     </message>
     <message>
         <location filename="../src/view/web_window.cpp" line="323"/>
         <source>The content was updated</source>
-        <translation type="unfinished"></translation>
+        <translation>Efnið var uppfært</translation>
     </message>
     <message>
         <location filename="../src/view/web_window.cpp" line="646"/>
         <source>Search</source>
-        <translation type="unfinished"></translation>
+        <translation>Leita</translation>
     </message>
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="31"/>
         <location filename="../src/view/web_window.cpp" line="649"/>
         <source>Support</source>
-        <translation type="unfinished"></translation>
+        <translation>Stuðningur</translation>
     </message>
     <message>
         <location filename="../src/view/web_window.cpp" line="861"/>
         <source>Copy</source>
-        <translation type="unfinished"></translation>
+        <translation>Afrita</translation>
     </message>
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="21"/>
         <source>Quick Start</source>
-        <translation type="unfinished"></translation>
+        <translation>Hraðbyrjun</translation>
     </message>
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="22"/>
         <source>Video Guide</source>
-        <translation type="unfinished"></translation>
+        <translation>Myndbandsleiðarvísir</translation>
     </message>
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="23"/>
         <source>System</source>
-        <translation type="unfinished"></translation>
+        <translation>Kerfi</translation>
     </message>
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="24"/>
         <source>Applications</source>
-        <translation type="unfinished"></translation>
+        <translation>Forrit</translation>
     </message>
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="25"/>
         <source>No search results</source>
-        <translation type="unfinished"></translation>
+        <translation>Engar niðurstöður leitar</translation>
     </message>
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="26"/>
         <source>Home</source>
-        <translation type="unfinished"></translation>
+        <translation>Heim</translation>
     </message>
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="27"/>
         <source>  result</source>
-        <translation type="unfinished"></translation>
+        <translation>  niðurstaða</translation>
     </message>
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="28"/>
         <source>  results</source>
-        <translation type="unfinished"></translation>
+        <translation>  niðurstöður</translation>
     </message>
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="29"/>
         <source>Click to view </source>
-        <translation type="unfinished"></translation>
+        <translation>Smelltu til að skoða </translation>
     </message>
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="30"/>
         <source>View all</source>
-        <translation type="unfinished"></translation>
+        <translation>Skoða allt</translation>
     </message>
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="32"/>
         <source>App Store</source>
-        <translation type="unfinished"></translation>
+        <translation>Forritabúð</translation>
     </message>
     <message>
         <location filename="../src/app/dman.cpp" line="108"/>
         <source>Manual</source>
-        <translation type="unfinished"></translation>
+        <translation>Handbók</translation>
     </message>
     <message>
         <location filename="../src/app/dman.cpp" line="109"/>
         <source>Manual is designed to help users learn the operating system and its applications, providing specific instructions and function descriptions.</source>
-        <translation type="unfinished"></translation>
+        <translation>Handbókin er hönnuð til að hjálpa notendum að læra stýrikerfið og forrit þess, með nákvæmum leiðbeiningum og lýsingum á eiginleikum.</translation>
     </message>
 </context>
 <context>
@@ -119,12 +119,12 @@
     <message>
         <location filename="../src/view/web_window.cpp" line="790"/>
         <source>Ctrl+Alt+F</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+Alt+F</translation>
     </message>
     <message>
         <location filename="../src/view/web_window.cpp" line="805"/>
         <source>Ctrl+F</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+F</translation>
     </message>
 </context>
 </TS>

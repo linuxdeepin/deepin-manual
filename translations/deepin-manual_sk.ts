@@ -6,17 +6,17 @@
     <message>
         <location filename="../src/view/manual_proxy.cpp" line="324"/>
         <source>Learn Basic Operations</source>
-        <translation type="unfinished"></translation>
+        <translation>Naučte sa základné operácie</translation>
     </message>
     <message>
         <location filename="../src/view/manual_proxy.cpp" line="326"/>
         <source>Common Application Libraries</source>
-        <translation type="unfinished"></translation>
+        <translation>Bežné knižnice aplikácií</translation>
     </message>
     <message>
         <location filename="../src/view/manual_proxy.cpp" line="328"/>
         <source>Desktop Environment</source>
-        <translation type="unfinished"></translation>
+        <translation>Pracovné prostredie</translation>
     </message>
 </context>
 <context>
@@ -25,12 +25,12 @@
         <location filename="../src/view/widget/search_completion_window.cpp" line="163"/>
         <location filename="../src/view/widget/search_completion_window.cpp" line="249"/>
         <source>Search for &quot;%1&quot; in the full text</source>
-        <translation type="unfinished"></translation>
+        <translation>Hľadať "%1" v celom texte</translation>
     </message>
     <message>
         <location filename="../src/view/web_window.cpp" line="323"/>
         <source>The content was updated</source>
-        <translation type="unfinished"></translation>
+        <translation>Obsah bol aktualizovaný</translation>
     </message>
     <message>
         <location filename="../src/view/web_window.cpp" line="646"/>
@@ -41,7 +41,7 @@
         <location filename="../src/view/i18n_proxy.cpp" line="31"/>
         <location filename="../src/view/web_window.cpp" line="649"/>
         <source>Support</source>
-        <translation type="unfinished"></translation>
+        <translation>Podpora</translation>
     </message>
     <message>
         <location filename="../src/view/web_window.cpp" line="861"/>
@@ -51,12 +51,12 @@
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="21"/>
         <source>Quick Start</source>
-        <translation type="unfinished"></translation>
+        <translation>Rýchly štart</translation>
     </message>
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="22"/>
         <source>Video Guide</source>
-        <translation type="unfinished"></translation>
+        <translation>Video príručka</translation>
     </message>
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="23"/>
@@ -71,7 +71,7 @@
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="25"/>
         <source>No search results</source>
-        <translation type="unfinished"></translation>
+        <translation>Žiadne výsledky vyhľadávania</translation>
     </message>
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="26"/>
@@ -81,37 +81,37 @@
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="27"/>
         <source>  result</source>
-        <translation type="unfinished"></translation>
+        <translation>  výsledok</translation>
     </message>
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="28"/>
         <source>  results</source>
-        <translation type="unfinished"></translation>
+        <translation>  výsledky</translation>
     </message>
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="29"/>
         <source>Click to view </source>
-        <translation type="unfinished"></translation>
+        <translation>Kliknite pre zobrazenie </translation>
     </message>
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="30"/>
         <source>View all</source>
-        <translation type="unfinished"></translation>
+        <translation>Zobraziť všetko</translation>
     </message>
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="32"/>
         <source>App Store</source>
-        <translation type="unfinished"></translation>
+        <translation>Obchod s aplikáciami</translation>
     </message>
     <message>
         <location filename="../src/app/dman.cpp" line="108"/>
         <source>Manual</source>
-        <translation type="unfinished"></translation>
+        <translation>Príručka</translation>
     </message>
     <message>
         <location filename="../src/app/dman.cpp" line="109"/>
         <source>Manual is designed to help users learn the operating system and its applications, providing specific instructions and function descriptions.</source>
-        <translation type="unfinished"></translation>
+        <translation>Príručka je navrhnutá tak, aby používateľom pomohla naučiť sa operačný systém a jeho aplikácie, a poskytuje konkrétne pokyny a opisy funkcií.</translation>
     </message>
 </context>
 <context>
@@ -119,12 +119,12 @@
     <message>
         <location filename="../src/view/web_window.cpp" line="790"/>
         <source>Ctrl+Alt+F</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+Alt+F</translation>
     </message>
     <message>
         <location filename="../src/view/web_window.cpp" line="805"/>
         <source>Ctrl+F</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+F</translation>
     </message>
 </context>
 </TS>

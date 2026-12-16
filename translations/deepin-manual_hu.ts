@@ -25,7 +25,7 @@
         <location filename="../src/view/widget/search_completion_window.cpp" line="163"/>
         <location filename="../src/view/widget/search_completion_window.cpp" line="249"/>
         <source>Search for &quot;%1&quot; in the full text</source>
-        <translation>&quot;% 1&quot; kifejezés keresése a teljes szövegben</translation>
+        <translation>"%1" kifejezés keresése a teljes szövegben</translation>
     </message>
     <message>
         <location filename="../src/view/web_window.cpp" line="323"/>
@@ -101,17 +101,17 @@
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="32"/>
         <source>App Store</source>
-        <translation type="unfinished"></translation>
+        <translation>Alkalmazásbolt</translation>
     </message>
     <message>
         <location filename="../src/app/dman.cpp" line="108"/>
         <source>Manual</source>
-        <translation type="unfinished"></translation>
+        <translation>Kézikönyv</translation>
     </message>
     <message>
         <location filename="../src/app/dman.cpp" line="109"/>
         <source>Manual is designed to help users learn the operating system and its applications, providing specific instructions and function descriptions.</source>
-        <translation type="unfinished"></translation>
+        <translation>A kézikönyv segít a felhasználóknak megismerni az operációs rendszert és alkalmazásait, konkrét utasításokat és funkcióleírásokat nyújtva.</translation>
     </message>
 </context>
 <context>
