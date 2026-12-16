@@ -6,17 +6,17 @@
     <message>
         <location filename="../src/view/manual_proxy.cpp" line="324"/>
         <source>Learn Basic Operations</source>
-        <translation type="unfinished"></translation>
+        <translation>Lær grundlæggende handlinger</translation>
     </message>
     <message>
         <location filename="../src/view/manual_proxy.cpp" line="326"/>
         <source>Common Application Libraries</source>
-        <translation type="unfinished"></translation>
+        <translation>Almindelige programbiblioteker</translation>
     </message>
     <message>
         <location filename="../src/view/manual_proxy.cpp" line="328"/>
         <source>Desktop Environment</source>
-        <translation type="unfinished"></translation>
+        <translation>Skrivebordsmiljø</translation>
     </message>
 </context>
 <context>
@@ -30,7 +30,7 @@
     <message>
         <location filename="../src/view/web_window.cpp" line="323"/>
         <source>The content was updated</source>
-        <translation type="unfinished"></translation>
+        <translation>Indholdet er blevet opdateret</translation>
     </message>
     <message>
         <location filename="../src/view/web_window.cpp" line="646"/>
@@ -41,7 +41,7 @@
         <location filename="../src/view/i18n_proxy.cpp" line="31"/>
         <location filename="../src/view/web_window.cpp" line="649"/>
         <source>Support</source>
-        <translation type="unfinished"></translation>
+        <translation>Support</translation>
     </message>
     <message>
         <location filename="../src/view/web_window.cpp" line="861"/>
@@ -51,12 +51,12 @@
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="21"/>
         <source>Quick Start</source>
-        <translation type="unfinished"></translation>
+        <translation>Hurtig start</translation>
     </message>
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="22"/>
         <source>Video Guide</source>
-        <translation type="unfinished"></translation>
+        <translation>Videoguide</translation>
     </message>
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="23"/>
@@ -91,27 +91,27 @@
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="29"/>
         <source>Click to view </source>
-        <translation type="unfinished"></translation>
+        <translation>Klik for at se </translation>
     </message>
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="30"/>
         <source>View all</source>
-        <translation type="unfinished"></translation>
+        <translation>Vis alle</translation>
     </message>
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="32"/>
         <source>App Store</source>
-        <translation type="unfinished"></translation>
+        <translation>Appbutik</translation>
     </message>
     <message>
         <location filename="../src/app/dman.cpp" line="108"/>
         <source>Manual</source>
-        <translation type="unfinished"></translation>
+        <translation>Håndbog</translation>
     </message>
     <message>
         <location filename="../src/app/dman.cpp" line="109"/>
         <source>Manual is designed to help users learn the operating system and its applications, providing specific instructions and function descriptions.</source>
-        <translation type="unfinished"></translation>
+        <translation>Håndbogen er designet til at hjælpe brugere med at lære operativsystemet og dets programmer og giver specifikke instruktioner og funktionsbeskrivelser.</translation>
     </message>
 </context>
 <context>

@@ -6,17 +6,17 @@
     <message>
         <location filename="../src/view/manual_proxy.cpp" line="324"/>
         <source>Learn Basic Operations</source>
-        <translation type="unfinished"></translation>
+        <translation>기본 작업 알아보기</translation>
     </message>
     <message>
         <location filename="../src/view/manual_proxy.cpp" line="326"/>
         <source>Common Application Libraries</source>
-        <translation type="unfinished"></translation>
+        <translation>일반 애플리케이션 라이브러리</translation>
     </message>
     <message>
         <location filename="../src/view/manual_proxy.cpp" line="328"/>
         <source>Desktop Environment</source>
-        <translation type="unfinished"></translation>
+        <translation>데스크톱 환경</translation>
     </message>
 </context>
 <context>
@@ -30,7 +30,7 @@
     <message>
         <location filename="../src/view/web_window.cpp" line="323"/>
         <source>The content was updated</source>
-        <translation type="unfinished"></translation>
+        <translation>콘텐츠가 업데이트되었습니다</translation>
     </message>
     <message>
         <location filename="../src/view/web_window.cpp" line="646"/>
@@ -51,12 +51,12 @@
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="21"/>
         <source>Quick Start</source>
-        <translation type="unfinished"></translation>
+        <translation>빠른 시작</translation>
     </message>
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="22"/>
         <source>Video Guide</source>
-        <translation type="unfinished"></translation>
+        <translation>비디오 가이드</translation>
     </message>
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="23"/>
@@ -91,27 +91,27 @@
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="29"/>
         <source>Click to view </source>
-        <translation type="unfinished"></translation>
+        <translation>클릭하여 보기 </translation>
     </message>
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="30"/>
         <source>View all</source>
-        <translation type="unfinished"></translation>
+        <translation>모두 보기</translation>
     </message>
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="32"/>
         <source>App Store</source>
-        <translation type="unfinished"></translation>
+        <translation>앱 스토어</translation>
     </message>
     <message>
         <location filename="../src/app/dman.cpp" line="108"/>
         <source>Manual</source>
-        <translation type="unfinished"></translation>
+        <translation>매뉴얼</translation>
     </message>
     <message>
         <location filename="../src/app/dman.cpp" line="109"/>
         <source>Manual is designed to help users learn the operating system and its applications, providing specific instructions and function descriptions.</source>
-        <translation type="unfinished"></translation>
+        <translation>매뉴얼은 사용자가 운영 체제와 해당 애플리케이션을 배울 수 있도록 구체적인 지침과 기능 설명을 제공하도록 설계되었습니다.</translation>
     </message>
 </context>
 <context>

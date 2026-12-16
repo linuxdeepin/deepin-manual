@@ -6,17 +6,17 @@
     <message>
         <location filename="../src/view/manual_proxy.cpp" line="324"/>
         <source>Learn Basic Operations</source>
-        <translation type="unfinished"></translation>
+        <translation>រៀនប្រតិបត្តិការមូលដ្ឋាន</translation>
     </message>
     <message>
         <location filename="../src/view/manual_proxy.cpp" line="326"/>
         <source>Common Application Libraries</source>
-        <translation type="unfinished"></translation>
+        <translation>បណ្ណាល័យកម្មវិធីទូទៅ</translation>
     </message>
     <message>
         <location filename="../src/view/manual_proxy.cpp" line="328"/>
         <source>Desktop Environment</source>
-        <translation type="unfinished"></translation>
+        <translation>បរិស្ថានផ្ទៃតុ</translation>
     </message>
 </context>
 <context>
@@ -25,93 +25,93 @@
         <location filename="../src/view/widget/search_completion_window.cpp" line="163"/>
         <location filename="../src/view/widget/search_completion_window.cpp" line="249"/>
         <source>Search for &quot;%1&quot; in the full text</source>
-        <translation type="unfinished"></translation>
+        <translation>ស្វែងរក "%1" ក្នុងអត្ថបទពេញលេញ</translation>
     </message>
     <message>
         <location filename="../src/view/web_window.cpp" line="323"/>
         <source>The content was updated</source>
-        <translation type="unfinished"></translation>
+        <translation>មាតិកាត្រូវបានធ្វើបច្ចុប្បន្នភាព</translation>
     </message>
     <message>
         <location filename="../src/view/web_window.cpp" line="646"/>
         <source>Search</source>
-        <translation type="unfinished"></translation>
+        <translation>ស្វែងរក</translation>
     </message>
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="31"/>
         <location filename="../src/view/web_window.cpp" line="649"/>
         <source>Support</source>
-        <translation type="unfinished"></translation>
+        <translation>ជំនួយ</translation>
     </message>
     <message>
         <location filename="../src/view/web_window.cpp" line="861"/>
         <source>Copy</source>
-        <translation type="unfinished"></translation>
+        <translation>ចម្លង</translation>
     </message>
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="21"/>
         <source>Quick Start</source>
-        <translation type="unfinished"></translation>
+        <translation>ចាប់ផ្តើមរហ័ស</translation>
     </message>
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="22"/>
         <source>Video Guide</source>
-        <translation type="unfinished"></translation>
+        <translation>មគ្គុទ្ទេសក៍វីដេអូ</translation>
     </message>
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="23"/>
         <source>System</source>
-        <translation type="unfinished"></translation>
+        <translation>ប្រព័ន្ធ</translation>
     </message>
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="24"/>
         <source>Applications</source>
-        <translation type="unfinished"></translation>
+        <translation>កម្មវិធី</translation>
     </message>
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="25"/>
         <source>No search results</source>
-        <translation type="unfinished"></translation>
+        <translation>គ្មានលទ្ធផលស្វែងរក</translation>
     </message>
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="26"/>
         <source>Home</source>
-        <translation type="unfinished"></translation>
+        <translation>ទំព័រដើម</translation>
     </message>
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="27"/>
         <source>  result</source>
-        <translation type="unfinished"></translation>
+        <translation>  លទ្ធផល</translation>
     </message>
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="28"/>
         <source>  results</source>
-        <translation type="unfinished"></translation>
+        <translation>  លទ្ធផល</translation>
     </message>
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="29"/>
         <source>Click to view </source>
-        <translation type="unfinished"></translation>
+        <translation>ចុចដើម្បីមើល </translation>
     </message>
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="30"/>
         <source>View all</source>
-        <translation type="unfinished"></translation>
+        <translation>មើលទាំងអស់</translation>
     </message>
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="32"/>
         <source>App Store</source>
-        <translation type="unfinished"></translation>
+        <translation>ហាងកម្មវិធី</translation>
     </message>
     <message>
         <location filename="../src/app/dman.cpp" line="108"/>
         <source>Manual</source>
-        <translation type="unfinished"></translation>
+        <translation>សៀវភៅណែនាំ</translation>
     </message>
     <message>
         <location filename="../src/app/dman.cpp" line="109"/>
         <source>Manual is designed to help users learn the operating system and its applications, providing specific instructions and function descriptions.</source>
-        <translation type="unfinished"></translation>
+        <translation>សៀវភៅណែនាំត្រូវបានរចនាឡើងដើម្បីជួយអ្នកប្រើប្រាស់រៀនប្រព័ន្ធប្រតិបត្តិការ និងកម្មវិធីរបស់យើង ដោយផ្តល់ការណែនាំជាក់លាក់ និងការពិពណ៌នាមុខងារ។</translation>
     </message>
 </context>
 <context>
@@ -119,12 +119,12 @@
     <message>
         <location filename="../src/view/web_window.cpp" line="790"/>
         <source>Ctrl+Alt+F</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+Alt+F</translation>
     </message>
     <message>
         <location filename="../src/view/web_window.cpp" line="805"/>
         <source>Ctrl+F</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl+F</translation>
     </message>
 </context>
 </TS>

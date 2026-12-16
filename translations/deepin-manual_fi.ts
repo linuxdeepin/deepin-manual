@@ -101,17 +101,17 @@
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="32"/>
         <source>App Store</source>
-        <translation type="unfinished"></translation>
+        <translation>Sovelluskauppa</translation>
     </message>
     <message>
         <location filename="../src/app/dman.cpp" line="108"/>
         <source>Manual</source>
-        <translation type="unfinished"></translation>
+        <translation>Käsikirja</translation>
     </message>
     <message>
         <location filename="../src/app/dman.cpp" line="109"/>
         <source>Manual is designed to help users learn the operating system and its applications, providing specific instructions and function descriptions.</source>
-        <translation type="unfinished"></translation>
+        <translation>Käsikirja on suunniteltu auttamaan käyttäjiä tutustumaan käyttöjärjestelmään ja sen sovelluksiin sekä tarjoamaan tarkkoja ohjeita ja toimintokuvauksia.</translation>
     </message>
 </context>
 <context>

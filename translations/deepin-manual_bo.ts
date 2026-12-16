@@ -101,7 +101,7 @@
     <message>
         <location filename="../src/view/i18n_proxy.cpp" line="32"/>
         <source>App Store</source>
-        <translation type="unfinished"></translation>
+        <translation>ཉེར་སྤྱོད་ཚོང་ཁང་།</translation>
     </message>
     <message>
         <location filename="../src/app/dman.cpp" line="108"/>
