@@ -5,7 +5,8 @@
 #include "dmanwatcher.h"
 #include "base/ddlog.h"
 
-#include <QProcess>
+#include <QDir>
+#include <QFile>
 #include <QCoreApplication>
 #include <QDebug>
 
@@ -22,30 +23,22 @@ DManWatcher::DManWatcher():m_Timer(new QTimer (this))
  */
 void DManWatcher::onTimeOut()
 {
-    qCDebug(app) << "Checking dman process status...";
-    QString cmd, outPut;
-    //判断dman客户端是否存在，如果不存在退出服务。
-    cmd = QString("ps aux | grep -w dman$");
-    outPut= executCmd(cmd);
-    int ret = outPut.length();
-    qCDebug(app) << "Process check result:" << outPut;
-    if (!ret) {
-        qCWarning(app) << "dman process not found, exiting application";
-        QCoreApplication::exit(0);
+    // 直接扫描 /proc/<pid>/comm 判断客户端是否存活：
+    // 旧实现用 "ps aux | grep -w dman$"，当 dman 带参数启动
+    // （desktop 的 Exec=dman %u）时命令行不以 dman 结尾，会误判为已退出。
+    const QStringList entries = QDir(QStringLiteral("/proc"))
+                                    .entryList(QDir::Dirs | QDir::NoDotAndDotDot);
+    for (const QString &entry : entries) {
+        bool isPid = false;
+        entry.toInt(&isPid);
+        if (!isPid)
+            continue;
+        QFile comm(QStringLiteral("/proc/%1/comm").arg(entry));
+        if (comm.open(QIODevice::ReadOnly)
+                && comm.readAll().trimmed() == QLatin1String("dman")) {
+            return;
+        }
     }
-}
-
-/**
- * @brief 执行外部命令
- * @param strCmd:外部命令字符串
- */
-QString DManWatcher::executCmd(const QString &strCmd)
-{
-    qCDebug(app) << "Executing command:" << strCmd;
-    QProcess proc;
-    proc.start("bash", QStringList() << "-c" << strCmd);
-    proc.waitForFinished(-1);
-    QString output = proc.readAllStandardOutput();
-    qCDebug(app) << "Command output length:" << output.length();
-    return output;
+    qCWarning(app) << "dman process not found, exiting application";
+    QCoreApplication::exit(0);
 }

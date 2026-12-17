@@ -41,11 +41,10 @@ static const QStringList LINGLONG_EXTRA_PATHS = {
 
 int main(int argc, char **argv)
 {
-    // 日志处理要放在app之前，否则QApplication 内部可能进行了日志打印，导致环境变量设置不生效
-    // 注意：MLogger 实例必须常驻（static），若用临时对象，析构时会断开 DConfig valueChanged
-    // 连接，导致调试模式运行中动态切换日志级别不生效
-    static MLogger logger;
-    qCDebug(dmanApp) << "MLogger initialized";
+    // WPE 迁移注记：MLogger（内含 DConfig::create）必须在 QApplication/DApplication
+    // 之后创建。此前放在 app 之前（QtWebEngine 时代为使环境变量规则先于引擎生效），
+    // 实测会导致 app 构造后创建对象的 queued 事件/QTimer 全部不派发（DIAG 验证），
+    // 主窗口 initWeb 的 singleShot(0) 回调永远不执行，程序假死。
 
     QDateTime time;
 
@@ -54,58 +53,21 @@ int main(int argc, char **argv)
         qCDebug(dmanApp) << "Setting XDG_CURRENT_DESKTOP to Deepin (was:" << currentDesktop << ")";
         setenv("XDG_CURRENT_DESKTOP", "Deepin", 1);
     }
-    qputenv("DXCB_FAKE_PLATFORM_NAME_XCB", "true");
-    qCDebug(dmanApp) << "Set DXCB_FAKE_PLATFORM_NAME_XCB=true";
-    //禁用GPU
-    qputenv("QTWEBENGINE_CHROMIUM_FLAGS", "--disable-gpu");
-    qCDebug(dmanApp) << "Set QTWEBENGINE_CHROMIUM_FLAGS=--disable-gpu";
+    // 实验二分：DXCB_FAKE 移到 app 之后（dmanHelper 成功形态）
 
     qputenv("DTK_USE_SEMAPHORE_SINGLEINSTANCE", "1");
     qCDebug(dmanApp) << "Set DTK_USE_SEMAPHORE_SINGLEINSTANCE=1";
-#ifdef __mips__
-    bool enableChromeFlag = false;
-#else
-    bool enableChromeFlag = true;
-#endif
 
-#ifdef LINGLONG_BUILD
-    //玲珑环境添加WebEngine
-    QString webEngineProcessPath = DMAN_QWEBENGINE_DIR"" + QLibraryInfo::location(QLibraryInfo::LibrariesPath).mid(
-                QLibraryInfo::location(QLibraryInfo::LibrariesPath).lastIndexOf("/")) + QString("/qt5/libexec/QtWebEngineProcess");
-    QFile file(webEngineProcessPath);
-    if (file.exists())
-        qputenv("QTWEBENGINEPROCESS_PATH", webEngineProcessPath.toLocal8Bit());
-    else
-        qCWarning(dmanApp) << "qputenv QTWEBENGINEPROCESS_PATH fail";
-
-    QFile fileTs(DMAN_WEBENGINERES_DIR);
-    QFile fileRes(DMAN_WEBENGINETS_DIR);
-    if (fileTs.exists() && fileRes.exists())
-        qputenv("QTWEBENGINERESOURCE_PATH", (DMAN_WEBENGINETS_DIR":" + QString(DMAN_WEBENGINERES_DIR)).toStdString().c_str());
-    else
-        qCWarning(dmanApp) << "qputenv QTWEBENGINERESOURCE_PATH fail";
-
-    if (enableChromeFlag) {
-        qputenv("QTWEBENGINE_CHROMIUM_FLAGS", "--single-process");
+    // WPE WebKit：X11 会话下 WPEQtView 需要 EGL 平台集成，
+    // 必须在 QGuiApplication 构造前设置（尊重用户已设值；Wayland 跳过）
+    if (!qEnvironmentVariableIsSet("QT_XCB_GL_INTEGRATION")
+        && qEnvironmentVariableIsEmpty("WAYLAND_DISPLAY")) {
+        qputenv("QT_XCB_GL_INTEGRATION", "xcb_egl");
+        qCDebug(dmanApp) << "Set QT_XCB_GL_INTEGRATION=xcb_egl for WPE";
     }
-#else
-    if (enableChromeFlag && !Utils::judgeWayLand()) {
-        qputenv("QTWEBENGINE_CHROMIUM_FLAGS", "--single-process");
-    }
-#endif
 
-    //所有进程类型禁用沙箱..此配置开启禁用gpu后无效
-//    qputenv("QTWEBENGINE_CHROMIUM_FLAGS", "--no-sandbox");
-    //龙芯机器配置,使得DApplication能正确加载QTWEBENGINE
     qputenv("DTK_FORCE_RASTER_WIDGETS", "FALSE");
-    //访问http://127.0.0.1:7777/调试
-    qputenv("QTWEBENGINE_REMOTE_DEBUGGING", "7777");
     //    Dtk::Widget::DApplication::loadDXcbPlugin();
-
-#ifdef __sw_64__
-    // sw_64 requires combined Chromium flags to avoid overwriting previous settings
-    qputenv("QTWEBENGINE_CHROMIUM_FLAGS", "--disable-gpu --single-process --js-flags=--jitless");
-#endif
 
     bool isWayland = Utils::judgeWayLand();
     if (isWayland) {
@@ -149,27 +111,20 @@ int main(int argc, char **argv)
 
     qCInfo(dmanApp) << "Creating DApplication instance";
     Dtk::Widget::DApplication app(argc, argv);
+    // WPE 迁移注记：MLogger（内含 DConfig::create）与 DXCB_FAKE_PLATFORM_NAME_XCB
+    // 均须在 DApplication 构造之后创建/设置。旧代码（QtWebEngine 时代为使日志规则
+    // 先于引擎生效）放在 app 之前，实测会令 app 构造后创建对象的 queued 事件/
+    // QTimer 全部不派发，主窗口 initWebWindow 的 singleShot(0) 回调永不执行，
+    // 程序假死（dmanHelper 对照验证）。
+    static MLogger logger;
+    qputenv("DXCB_FAKE_PLATFORM_NAME_XCB", "true");
+    qCDebug(dmanApp) << "MLogger initialized";
 #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
     const QString platform = QGuiApplication::platformName();
-    if (!isWayland && (platform == QLatin1String("xcb") || platform == QLatin1String("dxcb"))
-        && qEnvironmentVariableIsEmpty("QT_QUICK_BACKEND")) {
-        // Work around incomplete frames during X11 resizing of the embedded WebEngine view.
-        qputenv("QT_QUICK_BACKEND", "software");
-    }
+    Q_UNUSED(platform)
 #endif
     if (!DPlatformWindowHandle::pluginVersion().isEmpty()) {
         app.setAttribute(Qt::AA_DontCreateNativeWidgetSiblings, true);
-    }
-
-    //判断龙芯 20210419
-    bool isLoongson = Utils::judgeLoongson();
-    if (isLoongson) {
-        qCDebug(dmanApp) << "Loongson platform detected";
-        //add by wujian 20200907 for 解决龙芯平台，QWebEngine因字体库字体太多，造成启动失败的问题
-        QString strHomePath = QStandardPaths::writableLocation(QStandardPaths::HomeLocation);
-        QString strExeShell = QString("rm -fr %1/.cache/fontconfig").arg(strHomePath);
-        qCDebug(dmanApp) << "Executing shell command:" << strExeShell;
-        shellObj::execSystem(strExeShell);
     }
 
     //设置窗口属性
@@ -188,11 +143,8 @@ int main(int argc, char **argv)
                                       " providing specific instructions and function descriptions."));
     app.setApplicationAcknowledgementPage("https://www.deepin.org/acknowledgments/deepin-manual/");
 
-    qCInfo(dmanApp) << "Initializing ArgumentParser and WindowManager";
     ArgumentParser argument_parser(&app);
     WindowManager window_manager;
-    qCDebug(dmanApp) << "WindowManager initialized";
-    // window_manager.setStartTime(startTime);
     //绑定参数解析 信号与槽
     QObject::connect(&argument_parser, &ArgumentParser::openManualWithSearchRequested,
                      &window_manager, &WindowManager::openManualWithSearch);
@@ -200,18 +152,13 @@ int main(int argc, char **argv)
                      &window_manager, &WindowManager::openManual);
 
     //解析启动参数
-    qCDebug(dmanApp) << "Parsing command line arguments";
     if (!argument_parser.parseArguments()) {
         qCWarning(dmanApp) << "Failed to parse command line arguments";
         //解析参数失败，１００ｍｓ退出进程
-        QTimer::singleShot(100, [&]() {
-            app.quit();
-        });
+        QTimer::singleShot(100, [&]() { app.quit(); });
         return app.exec();
     }
-    qCDebug(dmanApp) << "Opening manuals with delay";
     argument_parser.openManualsDelay();
-
     // init logger format
     MLogger::initLogger();
 
