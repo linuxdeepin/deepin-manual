@@ -14,7 +14,7 @@
 #include <DMessageManager>
 
 #include <QtDBus/QtDBus>
-#include <QWebEngineView>
+#include "view/wpe/wpewebview.h"
 #include <QStackedWidget>
 
 DWIDGET_USE_NAMESPACE
@@ -104,8 +104,7 @@ private:
     TitleBarProxy *title_bar_proxy_ {nullptr};
     SettingsProxy *settings_proxy_ {nullptr};
     TitleBar *title_bar_ {nullptr};
-    QWebEngineView *web_view_ {nullptr};
-    QWebEngineView *devToolsView {nullptr};
+    WpeWebView *web_view_ {nullptr};
     QTimer search_timer_ {nullptr};
     Dtk::Widget::DButtonBox *buttonBox {nullptr};
     SearchEdit *search_edit_ {nullptr};

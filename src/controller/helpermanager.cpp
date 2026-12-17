@@ -71,7 +71,7 @@ helperManager::helperManager(QObject *parent)
 helperManager::~helperManager()
 {
     if (m_webView) {
-        qCDebug(app) << "Deleting WebEngineView";
+        qCDebug(app) << "Deleting WpeWebView";
         delete m_webView;
         m_webView = nullptr;
     }
@@ -84,9 +84,18 @@ void helperManager::initWeb()
 {
     qCDebug(app) << "initWeb";
 
-    m_webView = new QWebEngineView;
+    m_webView = new WpeWebView;
     m_webView->setFixedSize(400, 200);
-    connect(m_webView->page(), &QWebEnginePage::loadFinished, this, &helperManager::webLoadFinish);
+    // WPE 场景图依赖窗口真实渲染提交 buffer（隐藏窗口/屏幕外窗口无 expose，
+    // renderer 永不就绪，loadFinished 无法回调），故必须 show；但这是后台解析
+    // 进程，窗口不能出现在用户面前：Tool 窗口（不进任务栏）+ 全透明 + 不接收
+    // 鼠标事件 + 显示不激活。
+    m_webView->setWindowFlags(Qt::Tool | Qt::FramelessWindowHint);
+    m_webView->setAttribute(Qt::WA_TransparentForMouseEvents);
+    m_webView->setAttribute(Qt::WA_ShowWithoutActivating);
+    m_webView->setWindowOpacity(0.0);
+    m_webView->show();
+    connect(m_webView, &WpeWebView::loadFinished, this, &helperManager::webLoadFinish);
     m_webChannel = new QWebChannel(this);
     m_webChannel->registerObject("context", jsObj);
     m_webView->page()->setWebChannel(m_webChannel);

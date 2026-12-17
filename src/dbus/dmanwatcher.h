@@ -21,8 +21,6 @@ public:
 public Q_SLOTS:
     void onTimeOut();
 private:
-    QString executCmd(const QString &strCmd);
-private:
     QTimer *m_Timer=nullptr;
 };
 

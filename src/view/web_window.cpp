@@ -31,7 +31,7 @@
 #include <QWindow>
 #include <QRegion>
 #include <QFocusEvent>
-#include <QWebEngineHistory>
+#include <QWebChannel>
 #include <QTime>
 #include <QClipboard>
 #include <QNetworkProxyFactory>
@@ -203,7 +203,7 @@ void WebWindow::updateBtnBox()
     if (m_forwardButton->isEnabled() || m_backButton->isEnabled()) {
         qCDebug(app) << "Forward or backward button enabled";
         buttonBox->show();
-        //wayland下， 窗口焦点在qwebengines上时，如果titlebar原有没有buttonbox，将titlebar上buttonbox->show（）后会出现黑方角，像是没有渲染完成一样。。。。
+        //wayland下， 窗口焦点在webview上时，如果titlebar原有没有buttonbox，将titlebar上buttonbox->show（）后会出现黑方角，像是没有渲染完成一样。。。。
         //避免方法：刷新一次主窗口。。
         this->update();
     } else {
@@ -839,7 +839,7 @@ void WebWindow::initUI()
 
 /**
  * @brief WebWindow::initWebView
- * @note 初始化qwebengines, 初始化QWebChannel,通过QWebChannel完成QT与JS间通讯
+ * @note 初始化 WpeWebView, 初始化QWebChannel,通过QWebChannel完成QT与JS间通讯
  */
 void WebWindow::initWebView()
 {
@@ -866,27 +866,9 @@ void WebWindow::initWebView()
     //下一页按钮
     connect(m_forwardButton, &DButtonBoxButton::clicked, title_bar_proxy_,
             &TitleBarProxy::forwardButtonClicked);
-    web_view_ = new QWebEngineView;
+    web_view_ = new WpeWebView;
     web_view_->setAttribute(Qt::WA_KeyCompression, true);
     web_view_->setAttribute(Qt::WA_InputMethodEnabled, true);
-#ifdef QT_DEBUG
-    // 创建开发者工具窗口并设置
-    devToolsView = new QWebEngineView();
-    devToolsView->setWindowTitle("Developer Tools - deepin-manual");
-    devToolsView->resize(1200, 800);
-    web_view_->page()->setDevToolsPage(devToolsView->page());
-    
-    // 添加快捷键F12打开开发者工具
-    QShortcut *devToolsShortcut = new QShortcut(QKeySequence::fromString("F12"), this);
-    connect(devToolsShortcut, &QShortcut::activated, [this]() {
-        if (devToolsView && devToolsView->isVisible()) {
-            devToolsView->hide();
-        } else if (devToolsView) {
-            devToolsView->show();
-            devToolsView->raise();
-        }
-    });
-#endif // QT_DEBUG
     // 添加web_view_页面到stackWidget
     m_CentralStackWidget->addWidget(web_view_);
 
@@ -913,7 +895,7 @@ void WebWindow::initWebView()
     web_channel->registerObject(QStringLiteral("settings"), settings_proxy_);
     web_view_->page()->setWebChannel(web_channel);
 
-    connect(web_view_->page(), &QWebEnginePage::loadProgress, this, &WebWindow::onWebPageLoadProgress);
+    connect(web_view_, &WpeWebView::loadProgress, this, &WebWindow::onWebPageLoadProgress);
     connect(manual_proxy_, &ManualProxy::channelInit, this, &WebWindow::onChannelFinish);
     connect(manual_proxy_, &ManualProxy::WidgetLower, this, &WebWindow::lower);
     connect(manual_proxy_, &ManualProxy::updateLabel, this, &WebWindow::slotUpdateLabel);
@@ -923,6 +905,14 @@ void WebWindow::initWebView()
     //web主页html路径
     const QFileInfo info(kIndexPage);
     web_view_->load(QUrl::fromLocalFile(info.absoluteFilePath()));
+
+    // WPE 迁移注记：WPE 引擎（WebKitWebView）在首次创建时依赖 Quick 渲染循环
+    // （createWebView 由 polish/expose 路径触发）——web_view_ 处于 QStackedWidget
+    // 非当前页时不渲染、不暴露，引擎永不创建，loadProgress 永不推进，切页
+    // 死锁（基线 WebEngine 不依赖可见性，见 PLAN.md §六）。故加载地址下发后
+    // 立即切到 web 页（spinner 起步页不再展示，后续可改为叠加式遮罩）。
+    m_CentralStackWidget->setCurrentWidget(web_view_);
+
     connect(search_edit_, &SearchEdit::onClickedClearBtn, manual_proxy_,
             &ManualProxy::searchEditTextisEmpty);
     connect(search_proxy_, &SearchProxy::setKeyword, this, &WebWindow::onSetKeyword);
@@ -1074,7 +1064,7 @@ void WebWindow::settingContextMenu()
 {
     qCDebug(app) << "Setting context menu for web view";
     web_view_->setContextMenuPolicy(Qt::CustomContextMenu);
-    connect(web_view_, &QWebEngineView::selectionChanged, this, [this]() {
+    connect(web_view_, &WpeWebView::selectionChanged, this, [this]() {
         web_view_->setContextMenuPolicy(Qt::CustomContextMenu);
     });
     QMenu *menu = new QMenu(this);
@@ -1220,6 +1210,11 @@ void WebWindow::onSearchTextChangedDelay()
     // 过滤特殊字符
     if (text.size() < 1 || text.toLower().contains(ereg)) {
         qCDebug(app) << "onSearchTextChangedDelay is text size < 1 or contains special characters";
+        // 关键字清空/非法时收起补全窗口：否则残留的半透明窗口会盖在网页视图上
+        // （视觉发灰且吞掉滚轮事件）。
+        if (text.size() < 1) {
+            completion_window_->hide();
+        }
         return;
     }
     completion_window_->setKeyword(text);
@@ -1255,7 +1250,7 @@ void WebWindow::onTitleBarEntered()
 }
 
 /**
- * @brief WebWindow::onWebPageLoadProcess qwebengines加载进度响应槽
+ * @brief WebWindow::onWebPageLoadProcess webview加载进度响应槽
  * @valpro  网页加载进度响应
  * 网页加载达到20%就显示提什用户体验
  */
@@ -1267,7 +1262,7 @@ void WebWindow::onWebPageLoadProgress(int valpro)
         qCDebug(app) << "Page loading reached 20%, hiding spinner";
         m_spinner->stop();
         m_spinner->hide();
-        disconnect(web_view_->page(), &QWebEnginePage::loadProgress, this, &WebWindow::onWebPageLoadProgress);
+        disconnect(web_view_, &WpeWebView::loadProgress, this, &WebWindow::onWebPageLoadProgress);
         
         // 切换到web_view_页面
         m_CentralStackWidget->setCurrentWidget(web_view_);
