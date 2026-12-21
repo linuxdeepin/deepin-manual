@@ -109,7 +109,7 @@
     <message>
         <location filename="../src/app/dman.cpp" line="137"/>
         <source>Manual is designed to help users learn the operating system and its applications, providing specific instructions and function descriptions.</source>
-        <translation>Handboken hjälper dig att lära dig operativsystemet och dess program genom konkreta anvisningar och funktionsbeskrivningar.</translation>
+        <translation>Handboken hjälper dig att förstå hur operativsystemet och dess program fungerar genom konkreta anvisningar och funktionsbeskrivningar.</translation>
     </message>
 </context>
 <context>
