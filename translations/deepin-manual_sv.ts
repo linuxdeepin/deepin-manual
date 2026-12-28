@@ -39,7 +39,7 @@
         <location filename="../src/view/i18n_proxy.cpp" line="35"/>
         <location filename="../src/view/web_window.cpp" line="771"/>
         <source>Support</source>
-        <translation>Stöd</translation>
+        <translation>Support</translation>
     </message>
     <message>
         <location filename="../src/view/web_window.cpp" line="1038"/>
@@ -109,7 +109,7 @@
     <message>
         <location filename="../src/app/dman.cpp" line="137"/>
         <source>Manual is designed to help users learn the operating system and its applications, providing specific instructions and function descriptions.</source>
-        <translation>Handboken hjälper dig att förstå hur operativsystemet och dess program fungerar genom konkreta anvisningar och funktionsbeskrivningar.</translation>
+        <translation>Handboken hjälper dig att förstå hur operativsystemet och dess program fungerar med konkreta anvisningar och funktionsbeskrivningar.</translation>
     </message>
 </context>
 <context>
