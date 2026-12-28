@@ -39,7 +39,7 @@
         <location filename="../src/view/i18n_proxy.cpp" line="35"/>
         <location filename="../src/view/web_window.cpp" line="771"/>
         <source>Support</source>
-        <translation>Stöd</translation>
+        <translation>Support</translation>
     </message>
     <message>
         <location filename="../src/view/web_window.cpp" line="1038"/>
